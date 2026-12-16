@@ -20,7 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # post dates come from each file's first commit
       - name: Install pandoc and PyYAML
@@ -44,7 +44,7 @@ jobs:
           cp -r index.html about.html cv.html forecasts.json posts posts.json questions.json feed.xml sitemap.xml robots.txt _site/
           [ -f .nojekyll ] && cp .nojekyll _site/ || true
       - if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -60,4 +60,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
