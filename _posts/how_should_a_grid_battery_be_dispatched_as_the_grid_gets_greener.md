@@ -1,12 +1,12 @@
 ---
-title: "How should a grid battery be dispatched as the grid gets greener?"
+title: How should a grid battery be dispatched as the grid gets greener?
+abstract: We use half-hourly demand and embedded-generation data from NESO Data Portal, with carbon-intensity and generation-mix figures from the Carbon Intensity API and solar estimates from Sheffield Solar PV_Live to analyse how battery dispatch should adapt as the grid gets greener.
 images:
-- "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/energy-balancer-code.svg"
-
+  - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/energy-balancer-code.svg
 cites:
-- "[[how_can_simulations_help_me_take_better_actions]]"
-- "[[what_is_a_state_partition_in_a_simulation]]"
-- "[[how_does_a_simulation_learn_its_parameters_from_data]]"
+  - "[[how_can_simulations_help_me_take_better_actions]]"
+  - "[[what_is_a_state_partition_in_a_simulation]]"
+  - "[[how_does_a_simulation_learn_its_parameters_from_data]]"
 nocite: |
   @albadi2008, @palensky2011, @siano2014, @stochadex
 ---

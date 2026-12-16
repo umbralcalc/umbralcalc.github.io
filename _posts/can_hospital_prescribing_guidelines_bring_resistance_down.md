@@ -1,12 +1,12 @@
 ---
-title: "Can hospital prescribing guidelines bring resistance down?"
+title: Can hospital prescribing guidelines bring resistance down?
+abstract: We use AMR surveillance indicators from UKHSA Fingertips to investigate whether different stewardship policies can bring down the rise of antibiotic resistant infections in English hospitals.
 images:
-- "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/antimicrobial-resistance-code.svg"
-
+  - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/antimicrobial-resistance-code.svg
 cites:
-- "[[how_can_simulations_help_me_take_better_actions]]"
-- "[[what_is_a_state_partition_in_a_simulation]]"
-- "[[how_does_a_simulation_learn_its_parameters_from_data]]"
+  - "[[how_can_simulations_help_me_take_better_actions]]"
+  - "[[what_is_a_state_partition_in_a_simulation]]"
+  - "[[how_does_a_simulation_learn_its_parameters_from_data]]"
 nocite: |
   @murray2022, @bergstrom2004, @austin1999, @stochadex
 ---

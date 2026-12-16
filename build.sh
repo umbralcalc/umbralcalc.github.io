@@ -356,6 +356,18 @@ EOF
         fi
     done
     
+    # Add Research page
+    if [ -f "$DOCS_DIR/research.html" ]; then
+        cat >> "$DOCS_DIR/sitemap.xml" << EOF
+  <url>
+    <loc>$base_url/research.html</loc>
+    <lastmod>$(date -u +%Y-%m-%d)</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+EOF
+    fi
+
     # Add CV page
     if [ -f "$DOCS_DIR/cv.html" ]; then
         cat >> "$DOCS_DIR/sitemap.xml" << EOF

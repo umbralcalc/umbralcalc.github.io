@@ -1,11 +1,12 @@
 ---
 title: Which support policies keep small businesses alive?
+abstract: Using a simulation which is calibrated to ONS business demography statistics and the Companies House register (with economic covariates from NOMIS and the Bank of England) we ask the question how should a cash-constrained policymaker choose between different support policies to keep small businesses alive?
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/business-survival-code.svg
 cites:
-- "[[how_can_simulations_help_me_take_better_actions]]"
-- "[[what_is_a_state_partition_in_a_simulation]]"
-- "[[how_does_a_simulation_learn_its_parameters_from_data]]"
+  - "[[how_can_simulations_help_me_take_better_actions]]"
+  - "[[what_is_a_state_partition_in_a_simulation]]"
+  - "[[how_does_a_simulation_learn_its_parameters_from_data]]"
 nocite: "@mata1994, @geroski1995, @stochadex"
 ---
 

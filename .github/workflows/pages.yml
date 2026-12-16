@@ -41,7 +41,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir _site
-          cp -r index.html about.html cv.html forecasts.json posts posts.json questions.json feed.xml sitemap.xml robots.txt _site/
+          cp -r index.html research.html about.html cv.html data posts posts.json questions.json feed.xml sitemap.xml robots.txt _site/
           [ -f .nojekyll ] && cp .nojekyll _site/ || true
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

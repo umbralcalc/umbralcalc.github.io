@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="description" content="Research from umbralcalculations - longer pieces, each introduced by its abstract." />
+    <link rel="icon" type="image/svg+xml" href="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/umbralcalculations-logo.svg">
+    <link rel="icon" type="image/x-icon" href="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/favicon.ico">
+    <link rel="apple-touch-icon" href="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/umbralcalculations-logo.svg">
+    <link rel="alternate" type="application/rss+xml" title="umbralcalculations RSS feed" href="/feed.xml" />
+    <title>Research - umbralcalculations</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600&display=swap');
+    </style>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fafafa;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: #fff;
+            min-height: 100vh;
+        }
+
+        nav {
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            white-space: nowrap;
+        }
+
+        nav a {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 2rem;
+            transition: color 0.3s;
+            font-size: 1.1rem;
+            display: inline-block;
+        }
+
+        nav a:hover { color: #b0447a; }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-size: 2rem;
+            color: #1a1a1a;
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 0.3rem;
+        }
+
+        a { color: #3c78d8; }
+
+        /* Ask box */
+        .ask {
+            display: block;
+            width: 100%;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1.1rem;
+            padding: 0.75rem 1rem;
+            border: 2px solid #2c3e50;
+            border-radius: 0;
+            background: #fff;
+            color: #333;
+            outline: none;
+        }
+
+        .ask:focus { border-color: #3c78d8; }
+
+        .ask-hint {
+            font-size: 0.85rem;
+            color: #777;
+            margin: 0.5rem 0 1.5rem;
+        }
+
+        /* The panes sit in a window about one and a half panes tall; the rest
+           scrolls, and a fade shows while there is more below */
+        .results-window {
+            position: relative;
+            margin-top: 0.5rem;
+        }
+
+        .results-scroll {
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .results-window::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3rem;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .results-window.is-scrollable:not(.is-at-end)::after { opacity: 1; }
+
+        .results { list-style: none; }
+
+        /* One pane per research post: the question, its diagrams, then the
+           abstract across the full width */
+        .result {
+            display: block;
+            padding: 1.75rem;
+            border: 1px solid #e0e0e0;
+            background: #fff;
+            margin-bottom: 1.25rem;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .result:hover {
+            border-color: #3c78d8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .result-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .result-images img {
+            max-height: 200px;
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            display: block;
+        }
+
+        .result-question {
+            font-family: 'Merriweather', serif;
+            font-size: 1.4rem;
+            line-height: 1.4;
+            font-weight: 700;
+            color: #2c3e50;
+            text-decoration: none;
+        }
+
+        .result:hover .result-question { color: #3c78d8; }
+
+        .result-root {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.2rem;
+        }
+
+        .result-meta {
+            font-size: 0.8rem;
+            color: #3c78d8;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            margin-top: 0.15rem;
+        }
+
+        .result-abstract { margin-top: 1.25rem; }
+
+        .result-abstract p {
+            line-height: 1.7;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-abstract p:last-child { margin-bottom: 0; }
+
+        .empty { color: #777; font-style: italic; padding: 1rem 0; }
+
+        /* Footer links and disclaimers, as on the about page and posts */
+        .footer-links {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e0e0e0;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .footer-links a {
+            color: #3c78d8;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover { text-decoration: underline; }
+
+        .footer-disclaimer {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #eee;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .footer-disclaimer p {
+            color: #999;
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-disclaimer p:last-child { margin-bottom: 0; }
+
+        .footer-disclaimer a {
+            color: inherit;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1.5rem; }
+            h1 { font-size: 1.8rem; }
+            .result { padding: 1.25rem; }
+            .result-question { font-size: 1.2rem; }
+            .result-images img { max-height: 150px; }
+            nav a { margin-right: 1.5rem; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="/">Home</a>
+            <a href="/research.html">Research</a>
+            <a href="/about.html">About</a>
+            <a href="/feed.xml">RSS</a>
+        </nav>
+
+        <h1>Research</h1>
+
+        <input class="ask" id="ask" type="search" placeholder="Search the research..." autocomplete="off" />
+        <p class="ask-hint" id="ask-hint">Matches titles, abstracts and references.</p>
+        <div class="results-window" id="results-window">
+            <div class="results-scroll" id="results-scroll">
+                <ul class="results" id="results"></ul>
+            </div>
+        </div>
+
+
+        <p class="footer-links">
+            <a href="https://github.com/umbralcalc">GitHub</a> |
+            <a href="https://orcid.org/0000-0001-8778-006X">ORCID</a> |
+            <a href="mailto:umbralcalc@gmail.com">Email</a> |
+            <a href="/cv.html">CV</a>
+        </p>
+
+        <footer class="footer-disclaimer">
+            <p><strong>Heads-up:</strong> Everything on this site is written in a personal capacity and reflects my own views. Nothing here represents the views of my employer or any organisation I'm affiliated with.</p>
+            <p><strong>Terms of use:</strong> The writing and original code on this site are released under the <a href="https://github.com/umbralcalc/umbralcalc.github.io/blob/main/LICENSE">MIT License</a>. Feel free to reuse, remix, and redistribute (attribution appreciated!). This does not extend to third-party data or the models fitted from it, which remain under their original sources' licences and terms, as noted on each dashboard.</p>
+            <p><strong>Disclaimer:</strong> The interactive dashboards are all for learning, not deciding! These dashboards are simulation toys, based on simplified models fitted on incomplete data. Use them to build intuition about real-world simulations; don't use them to make real-world decisions.</p>
+        </footer>
+    </div>
+
+    <script>
+    (function() {
+        // Draft posts (draft: true in the front matter) are listed only with ?drafts=1,
+        // so unfinished answers can be previewed without being published.
+        const showDrafts = new URLSearchParams(window.location.search).get('drafts') === '1';
+
+        const results = document.getElementById('results');
+        const ask = document.getElementById('ask');
+
+        fetch('/questions.json')
+            .then(r => r.json())
+            .then(graph => {
+                const refs = graph.references || {};
+                // A post with an abstract is research; the rest are on the home page
+                const questions = graph.questions.filter(q => q.abstract && (!q.draft || showDrafts));
+                // Newest first
+                questions.sort((a, b) =>
+                    (b.date || '').localeCompare(a.date || '')
+                    || a.title.localeCompare(b.title));
+                questions.forEach(q => {
+                    q.isDraft = !!q.draft;
+                    q.haystack = [
+                        q.title, q.root_title, q.abstract,
+                        q.references.map(k => refs[k] ? (refs[k].title + ' ' + refs[k].authors.join(' ')) : k).join(' ')
+                    ].join(' ').toLowerCase();
+                });
+                buildSearch(questions);
+            })
+            .catch(error => {
+                console.error('Error loading question graph:', error);
+                results.innerHTML = '<li class="empty">The question graph could not be loaded.</li>';
+            });
+
+        function buildSearch(questions) {
+            function render(term) {
+                const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+                const hits = questions.filter(q => words.every(w => q.haystack.includes(w)));
+                results.innerHTML = '';
+                if (hits.length === 0) {
+                    results.innerHTML = questions.length === 0
+                        ? '<li class="empty">No research has been published here yet.</li>'
+                        : '<li class="empty">Nothing matches that yet.</li>';
+                    return;
+                }
+                hits.forEach(q => {
+                    const li = document.createElement('li');
+                    const card = document.createElement('a');
+                    card.className = 'result';
+                    card.href = q.url;
+                    const body = document.createElement('div');
+                    body.className = 'result-body';
+                    const a = document.createElement('div');
+                    a.className = 'result-question';
+                    a.textContent = q.title;
+                    body.appendChild(a);
+                    if (q.ancestors && q.ancestors.length > 0) {
+                        const from = document.createElement('div');
+                        from.className = 'result-root';
+                        from.textContent = 'Builds on: ' + q.ancestors[q.ancestors.length - 1].title;
+                        body.appendChild(from);
+                    }
+                    if (q.isDraft) {
+                        const meta = document.createElement('div');
+                        meta.className = 'result-meta';
+                        meta.textContent = 'draft';
+                        body.appendChild(meta);
+                    }
+                    if (q.images && q.images.length > 0) {
+                        const images = document.createElement('div');
+                        images.className = 'result-images';
+                        q.images.forEach(src => {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.alt = '';
+                            img.loading = 'lazy';
+                            img.onerror = () => { img.style.display = 'none'; };
+                            images.appendChild(img);
+                        });
+                        body.appendChild(images);
+                    }
+                    // YAML folding leaves one newline for each blank line, so
+                    // each line here is a paragraph
+                    const abstract = document.createElement('div');
+                    abstract.className = 'result-abstract';
+                    q.abstract.split(/\n\s*/).forEach(text => {
+                        const p = document.createElement('p');
+                        p.textContent = text;
+                        abstract.appendChild(p);
+                    });
+                    body.appendChild(abstract);
+                    card.appendChild(body);
+                    li.appendChild(card);
+                    results.appendChild(li);
+                });
+            }
+            ask.addEventListener('input', () => { render(ask.value); sizeWindow(); });
+            render('');
+            sizeWindow();
+            window.addEventListener('resize', sizeWindow);
+            scroll.addEventListener('scroll', updateHint);
+            // Thumbnails change card heights as they load
+            results.addEventListener('load', sizeWindow, true);
+        }
+
+        // Cap the window halfway down the second pane, so it is clear there is
+        // more to scroll to, but never taller than fits on the screen
+        const win = document.getElementById('results-window');
+        const scroll = document.getElementById('results-scroll');
+        function sizeWindow() {
+            const cards = results.querySelectorAll('.result');
+            if (cards.length > 2) {
+                // Measured relative to the list's own top, so the current
+                // scroll position plays no part and is left untouched
+                const top = results.getBoundingClientRect().top;
+                const second = cards[1].getBoundingClientRect();
+                const height = second.top - top + second.height / 2;
+                scroll.style.maxHeight = Math.round(Math.min(height, window.innerHeight * 0.85)) + 'px';
+            } else {
+                scroll.style.maxHeight = '';
+            }
+            updateHint();
+        }
+        function updateHint() {
+            const scrollable = scroll.scrollHeight > scroll.clientHeight + 1;
+            win.classList.toggle('is-scrollable', scrollable);
+            win.classList.toggle('is-at-end', scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 4);
+        }
+
+    })();
+    </script>
+</body>
+</html>

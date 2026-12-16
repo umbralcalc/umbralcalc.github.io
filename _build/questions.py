@@ -16,7 +16,7 @@ Sub-commands, all run from build.sh:
                        printed under References
   title SRC            print a post's title
   chain SRC            print the post's parents, root first, as markdown links
-  posts OUT.json       write posts.json (title, slug, url, tag, draft, images)
+  posts OUT.json       write posts.json (title, slug, url, tag, draft, abstract, images)
   json REFS.bib ... -o questions.json
                        write the question graph: each post with its
                        references, which other questions it cites, and which
@@ -33,8 +33,6 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POSTS_DIR = os.path.join(ROOT, "_posts")
-FORECASTS_JSON = os.path.join(ROOT, "forecasts.json")
-FORECASTS_ROOT = "Forecasts"
 BASE_URL = "https://umbralcalc.github.io"
 SITE_NAME = "umbralcalculations"
 AUTHOR = "Hardwick, Robert J."
@@ -83,6 +81,8 @@ def parse_post(path):
         "slug": slug,
         "title": str(meta.get("title") or slug),
         "draft": bool(meta.get("draft")),
+        # A post with an abstract is listed on the Research page, not the home page
+        "abstract": str(meta.get("abstract") or "").strip(),
         "images": as_list(meta.get("images")),
         "cites": [m.group(1) for m in (WIKI_LINK.search(c) for c in as_list(meta.get("cites"))) if m],
         "nocite": re.findall(r"@([A-Za-z0-9_][A-Za-z0-9_:.#$%&+?<>~/-]*)", str(nocite)),
@@ -97,29 +97,6 @@ def all_posts():
         if name.endswith(".md"):
             posts.append(parse_post(os.path.join(POSTS_DIR, name)))
     return posts
-
-
-def all_forecasts():
-    """Forecast dashboards are questions too: the title asks, the live
-    dashboard answers. They live outside _posts, so they are read from
-    forecasts.json and keyed by the last part of their URL."""
-    if not os.path.exists(FORECASTS_JSON):
-        return []
-    forecasts = []
-    for i, f in enumerate(json.load(open(FORECASTS_JSON, encoding="utf-8"))):
-        slug = re.sub(r"[^A-Za-z0-9]+", "_", f["url"].rstrip("/").rsplit("/", 1)[-1]).strip("_").lower()
-        forecasts.append({
-            "slug": slug,
-            "title": f["title"],
-            "url": f["url"],
-            "draft": False,
-            "excerpt": f.get("headline", ""),
-            "images": [f["thumbnail"]] if f.get("thumbnail") else [],
-            "date": f.get("date", ""),
-            # Blog questions the forecast builds on; the first is its parent
-            "cites": list(f.get("cites", [])),
-        })
-    return forecasts
 
 
 def strip_code_and_html(body):
@@ -215,21 +192,6 @@ def cmd_bib(out_path):
             "container-title": nocase(SITE_NAME),
             "issued": {"date-parts": [[date.year, date.month]]},
             "URL": f"{BASE_URL}/posts/{post['slug']}.html",
-        })
-    for fc in all_forecasts():
-        try:
-            d = datetime.fromisoformat(fc["date"])
-            issued = [[d.year, d.month]]
-        except ValueError:
-            issued = [[datetime.now().year]]
-        entries.append({
-            "id": fc["slug"],
-            "type": "webpage",
-            "author": [{"family": family, "given": given}],
-            "title": nocase(fc["title"]),
-            "container-title": nocase(SITE_NAME),
-            "issued": {"date-parts": issued},
-            "URL": fc["url"],
         })
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(entries, f, indent=2, ensure_ascii=False)
@@ -379,6 +341,7 @@ def cmd_posts(out_path):
             "root": roots[post["slug"]],
             "root_title": titles.get(roots[post["slug"]], roots[post["slug"]]),
             "draft": post["draft"],
+            "abstract": post["abstract"],
             "date": "",
             "images": post["images"],
         })
@@ -409,36 +372,12 @@ def csl_authors(item):
 def cmd_json(bib_paths, out_path):
     entries = load_csl(bib_paths)
     posts = all_posts()
-    forecasts = all_forecasts()
     roots = root_of_each(posts)
     ancestors = ancestors_of_each(posts)
     titles = {p["slug"]: p["title"] for p in posts}
-    slugs = {p["slug"] for p in posts} | {f["slug"] for f in forecasts}
+    slugs = {p["slug"] for p in posts}
     questions = []
     used = set()
-    for fc in forecasts:
-        # Forecasts keep their own group on the home page, but carry a parent
-        # chain and citations like any post, so the card shows what they
-        # build on and the cited questions list them as citing answers
-        cites = [k for k in fc["cites"] if k in titles]
-        parent = cites[0] if cites else ""
-        chain = (ancestors[parent] + [parent]) if parent else []
-        questions.append({
-            "slug": fc["slug"],
-            "title": fc["title"],
-            "url": fc["url"],
-            "root": "forecasts",
-            "root_title": FORECASTS_ROOT,
-            "parent": parent,
-            "ancestors": [{"slug": s, "title": titles[s]} for s in chain],
-            "draft": False,
-            "date": fc["date"],
-            "excerpt": fc["excerpt"],
-            "images": fc["images"],
-            "references": cites,
-            "cites": cites,
-            "cited_by": [],
-        })
     for post in posts:
         keys = reference_keys(post)
         used.update(keys)
@@ -453,6 +392,7 @@ def cmd_json(bib_paths, out_path):
             "draft": post["draft"],
             "date": first_commit_date(post["slug"]).date().isoformat(),
             "excerpt": excerpt(post["body"]),
+            "abstract": post["abstract"],
             "images": post["images"],
             "references": keys,
             "cites": [k for k in keys if k in slugs],

@@ -1,12 +1,12 @@
 ---
-title: "When should a rugby manager make substitutions?"
+title: When should a rugby manager make substitutions?
+abstract: This is an entirely non-commercial research and learning project to build a rugby match simulation which can be fit to realistic match-event data.
 images:
-- "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/trywizard-simulation-code.svg"
-
+  - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/trywizard-simulation-code.svg
 cites:
-- "[[how_can_simulations_help_me_take_better_actions]]"
-- "[[what_is_a_state_partition_in_a_simulation]]"
-- "[[how_does_a_simulation_learn_its_parameters_from_data]]"
+  - "[[how_can_simulations_help_me_take_better_actions]]"
+  - "[[what_is_a_state_partition_in_a_simulation]]"
+  - "[[how_does_a_simulation_learn_its_parameters_from_data]]"
 nocite: |
   @dixoncoles1997, @mauboussin2012, @stochadex
 ---

@@ -256,6 +256,7 @@
     <div class="container">
         <nav>
             <a href="/">Home</a>
+            <a href="/research.html">Research</a>
             <a href="/about.html">About</a>
             <a href="/feed.xml">RSS</a>
         </nav>
@@ -322,12 +323,9 @@
         // so unfinished answers can be previewed without being published.
         const showDrafts = new URLSearchParams(window.location.search).get('drafts') === '1';
 
-        // Forecasts come first, as on the front page: each is a question
-        // whose answer is a live dashboard
         // Root questions, in home page order; any other root follows
         // alphabetically
         const seriesOrder = [
-            'Forecasts',
             'Why should I simulate the real world?',
             'How can simulations help me take better actions?',
             'How can I trust the actions I take in simulations?',
@@ -343,7 +341,8 @@
             .then(r => r.json())
             .then(graph => {
                 const refs = graph.references || {};
-                const questions = graph.questions.filter(q => !q.draft || showDrafts);
+                // Posts with an abstract are research, listed on /research.html
+                const questions = graph.questions.filter(q => !q.abstract && (!q.draft || showDrafts));
                 // Grouped by root question, the root itself first, then in
                 // publication order
                 const rank = t => {

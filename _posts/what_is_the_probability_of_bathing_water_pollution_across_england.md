@@ -1,0 +1,311 @@
+---
+title: What is the probability of bathing water pollution across England?
+abstract: We use public sector information from the Environment Agency to estimate the probability of bathing water pollution across England.
+images:
+  - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/bathing-water-forecaster-code.svg
+cites:
+  - "[[how_can_simulations_help_me_take_better_actions]]"
+  - "[[what_can_a_simulation_do_that_a_prediction_cannot]]"
+nocite: |
+  @ackerman2003, @crowther2001, @efron1975, @eu2006bwd, @gneiting2007calibration, @gneiting2007scoring, @gordon1993, @helsel2012, @kay2004, @lundberg2017, @searcy2023, @tobin1958, @uhlenbeck1930
+---
+
+# What is the probability of bathing water pollution across England?
+<div style="height:0.75em;"></div>
+
+Each designated bathing water site is sampled for _E. coli_ roughly weekly in season. Drag the antecedent-rainfall and season sliders and watch the probability that the next sample exceeds the threshold move for every site at once on the map.
+
+Every probability is produced by one small simulation, fitted to each site's weekly lab history.
+
+This simulation treats the latent _E. coli_ concentration as a censored distribution whose level rises with recent rainfall and shifts through the season, then reads the chance of exceeding the threshold off the simulated distribution.
+
+<center><img src="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/bathing-water-forecaster-code.svg" width="700" alt="The bathing-water forecaster simulation model, as code" /></center>
+
+## Simulation forecast map
+
+```{=html}
+<style>
+    .bathing-water { --blue: #3c78d8; --magenta: #b0447a; --ink: #1a1a1a; --slate: #2c3e50; --line: #e0e0e0; }
+    .bathing-water .muted { color: #777; font-size: .9rem; }
+
+    /* Controls */
+    .bathing-water .controls {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 2rem;
+      background: #f7f9fc; border: 1px solid var(--line); border-radius: 0; padding: 1.25rem; margin: 1.25rem 0;
+    }
+    .bathing-water .control label { display: block; font-weight: 600; color: var(--slate); margin-bottom: .35rem; font-size: .95rem; }
+    .bathing-water .control .val { color: var(--blue); font-weight: 600; }
+    .bathing-water input[type=range] { width: 100%; accent-color: var(--blue); }
+
+    /* Map */
+    .bathing-water .maprow { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .bathing-water svg { display: block; width: 100%; height: auto; }
+    .bathing-water .legend { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: #555; margin-top: .25rem; }
+    .bathing-water .legend .bar { height: 12px; width: 160px; background: linear-gradient(90deg, var(--blue), #9c6fb0, var(--magenta)); }
+
+    .bathing-water .dot { cursor: pointer; transition: stroke-width .1s; }
+    .bathing-water .dot:hover { stroke: var(--ink); stroke-width: 1.5; }
+    .bathing-water .dot.sel { stroke: var(--ink); stroke-width: 2; }
+
+    /* Site panel */
+    .bathing-water .panel { border: 1px solid var(--line); padding: 1.25rem 1.5rem; margin-top: 1rem; }
+    .bathing-water .panel .head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
+    .bathing-water .panel h3 { font-size: 1.3rem; color: var(--slate); }
+    .bathing-water .readout { text-align: right; }
+    .bathing-water .readout .big { font-family: 'Merriweather', serif; font-size: 2.4rem; font-weight: 700; line-height: 1; }
+    .bathing-water .readout .lbl { font-size: .8rem; color: #777; }
+
+    /* Attribution bars */
+    .bathing-water .attrib { margin: 1rem 0 .25rem; }
+    .bathing-water .attrib .row { display: grid; grid-template-columns: 80px 1fr 70px; align-items: center; gap: .6rem; margin-bottom: .4rem; font-size: .9rem; }
+    .bathing-water .attrib .name { color: var(--slate); font-weight: 600; }
+    .bathing-water .attrib .track { background: #eef1f5; height: 16px; position: relative; overflow: hidden; }
+    .bathing-water .attrib .fill { position: absolute; top: 0; height: 100%; }
+    .bathing-water .attrib .pct { text-align: right; font-variant-numeric: tabular-nums; color: #555; }
+</style>
+<div class="bathing-water">
+    <div class="controls">
+      <div class="control">
+        <label>Antecedent rainfall <span class="val" id="rainVal">8 mm</span></label>
+        <input type="range" id="rain" min="0" max="50" step="0.5" value="8" />
+        <div class="muted">2-day rain total over the site's catchment gauge</div>
+      </div>
+      <div class="control">
+        <label>Time of season <span class="val" id="seasonVal">mid-July</span></label>
+        <input type="range" id="season" min="121" max="273" step="1" value="196" />
+        <div class="muted">May → September bathing season</div>
+      </div>
+    </div>
+
+    <div class="maprow">
+      <svg id="map" viewBox="0 0 600 620" role="img" aria-label="Map of bathing waters coloured by exceedance probability"></svg>
+      <div class="legend">
+        <span>lower risk</span><span class="bar"></span><span>higher risk</span>
+        <span style="margin-left:auto" id="mapNote" class="muted"></span>
+      </div>
+    </div>
+</div>
+```
+
+## Site forecast explainer
+
+```{=html}
+<div class="bathing-water">
+    <p class="muted" style="margin-bottom:.5rem">Click any point on the map. The forecast below decomposes exactly into a baseline level plus the push from recent rain and from season.</p>
+
+    <div class="panel" id="panel">
+      <div class="head">
+        <div>
+          <h3 id="sName">—</h3>
+          <div class="muted" id="sMeta">—</div>
+        </div>
+        <div class="readout">
+          <div class="big" id="sP" style="color:var(--magenta)">—</div>
+          <div class="lbl">P(E. coli &gt; <span id="thr">500</span>)</div>
+        </div>
+      </div>
+
+      <div class="attrib" id="attrib"></div>
+
+      <svg id="curve" viewBox="0 0 600 200" role="img" aria-label="Exceedance probability versus rainfall"></svg>
+      <div class="muted">
+        Curve: P(exceed) vs antecedent rainfall at the chosen season. Ticks are this
+        site's recent resolved samples —
+        <span style="color:var(--magenta)">▲ exceeded</span>,
+        <span style="color:var(--blue)">▼ within limit</span>.
+      </div>
+    </div>
+</div>
+<br>
+```
+
+The model is a censored log-normal on the lab count, driven by antecedent rainfall and a seasonal term. Exceedances are _rare_ (~2-3% of samples) and the truth is observed only weekly.
+
+The link to this project can be found [here](#ref-bathing_water_forecaster).
+
+**Data and license:** Contains public sector information from the Environment Agency ([Bathing Water Quality and Hydrology APIs](#ref-ea_open_data)) licensed under the [Open Government Licence v3.0](#ref-ogl3). Not affiliated with or endorsed by the Environment Agency, and not an official source of advice on bathing-water safety; for that, consult the EA's [Swimfo](#ref-ea_swimfo) service.
+
+```{=html}
+<p><span id="genNote"></span></p>
+<script src="/data/bathing-water-forecaster.js"></script>
+<script>
+  // Simplified Great Britain coastline (Douglas–Peucker, ~3 km), [lon, lat].
+  const UK_OUTLINE = /*__UK_OUTLINE__*/[[-3.09,58.711],[-3.862,58.59],[-4.026,58.624],[-4.246,58.565],[-5.032,58.65],[-5.065,58.564],[-5.164,58.495],[-5.153,58.446],[-5.243,58.389],[-5.24,58.301],[-5.433,58.276],[-5.383,58.129],[-5.474,58.133],[-5.532,57.982],[-5.864,57.874],[-5.831,57.613],[-5.889,57.534],[-5.897,57.374],[-5.949,57.347],[-5.982,57.418],[-5.949,57.598],[-6.119,57.469],[-6.078,57.545],[-6.108,57.603],[-6.312,57.739],[-6.468,57.657],[-6.419,57.59],[-6.441,57.548],[-6.515,57.615],[-6.669,57.632],[-6.696,57.529],[-6.812,57.466],[-6.823,57.418],[-6.754,57.364],[-6.54,57.324],[-6.29,57.117],[-6.034,57.135],[-6.067,57.05],[-6.037,57.011],[-5.836,57.056],[-5.952,56.896],[-5.842,56.858],[-6.262,56.744],[-6.257,56.695],[-6.18,56.665],[-6.342,56.621],[-6.515,56.44],[-6.364,56.472],[-6.419,56.428],[-6.213,56.423],[-6.243,56.362],[-6.485,56.356],[-6.504,56.277],[-6.295,56.239],[-5.776,56.307],[-5.595,56.438],[-5.49,56.453],[-5.853,56.228],[-5.768,56.202],[-5.787,56.136],[-5.908,56.1],[-6.062,55.965],[-6.476,55.895],[-6.564,55.682],[-6.534,55.65],[-6.356,55.701],[-6.317,55.661],[-6.375,55.575],[-6.301,55.557],[-6.001,55.642],[-6.004,55.761],[-5.924,55.784],[-5.647,56.093],[-5.773,55.931],[-5.691,55.868],[-5.669,55.752],[-5.839,55.681],[-5.757,55.564],[-5.773,55.457],[-5.839,55.404],[-5.82,55.284],[-5.537,55.263],[-5.435,55.608],[-5.372,55.465],[-5.268,55.415],[-5.078,55.423],[-5.056,55.564],[-5.114,55.67],[-5.29,55.761],[-5.257,55.815],[-4.881,55.622],[-4.738,55.6],[-4.68,55.502],[-5.221,54.984],[-5.21,54.861],[-5.087,54.78],[-5.015,54.658],[-4.826,54.617],[-4.897,54.796],[-4.839,54.826],[-4.389,54.652],[-4.326,54.691],[-4.32,54.815],[-4.18,54.744],[-4.005,54.747],[-3.59,54.851],[-3.527,54.943],[-3.337,54.938],[-3.546,54.744],[-3.678,54.499],[-3.48,54.345],[-3.491,54.3],[-3.304,54.158],[-3.312,54.093],[-3.235,54.03],[-3.051,54.092],[-3.04,54.135],[-2.873,54.162],[-2.862,54.113],[-2.95,54.034],[-2.925,53.963],[-3.076,53.927],[-3.087,53.734],[-2.988,53.711],[-3.156,53.547],[-3.095,53.472],[-3.26,53.398],[-3.211,53.331],[-3.296,53.377],[-3.562,53.319],[-3.856,53.359],[-3.917,53.346],[-3.895,53.303],[-4.178,53.319],[-4.238,53.419],[-4.436,53.442],[-4.598,53.423],[-4.612,53.334],[-4.735,53.321],[-4.73,53.282],[-4.373,53.086],[-4.757,52.872],[-4.842,52.763],[-4.82,52.726],[-4.606,52.803],[-4.524,52.761],[-4.433,52.808],[-4.447,52.838],[-4.191,52.886],[-4.092,52.71],[-4.161,52.658],[-4.092,52.513],[-4.153,52.377],[-4.287,52.253],[-4.812,52.078],[-5.103,52.037],[-5.122,51.987],[-5.383,51.876],[-5.37,51.836],[-5.147,51.844],[-5.155,51.797],[-5.334,51.754],[-5.337,51.698],[-5.1,51.637],[-5.109,51.606],[-4.897,51.575],[-4.853,51.618],[-4.655,51.621],[-4.658,51.7],[-4.548,51.719],[-4.389,51.69],[-4.356,51.563],[-4.257,51.521],[-3.842,51.584],[-3.755,51.476],[-3.557,51.377],[-3.167,51.38],[-3.046,51.5],[-2.741,51.538],[-2.988,51.409],[-3.054,51.336],[-3.06,51.234],[-4.219,51.24],[-4.296,51.148],[-4.254,51.093],[-4.293,51.048],[-4.37,51.014],[-4.554,51.047],[-4.601,50.929],[-4.581,50.813],[-4.809,50.637],[-5.051,50.557],[-5.078,50.463],[-5.175,50.426],[-5.177,50.361],[-5.438,50.226],[-5.51,50.244],[-5.71,50.168],[-5.74,50.061],[-5.702,50.015],[-5.485,50.098],[-5.334,50.05],[-5.262,49.939],[-5.177,49.939],[-5.087,49.979],[-5.045,50.091],[-4.785,50.202],[-4.708,50.303],[-4.406,50.333],[-3.908,50.259],[-3.928,50.228],[-3.705,50.18],[-3.496,50.333],[-3.461,50.4],[-3.527,50.433],[-3.439,50.437],[-3.472,50.517],[-3.417,50.583],[-2.903,50.7],[-2.681,50.648],[-2.488,50.554],[-2.464,50.492],[-2.379,50.554],[-2.42,50.608],[-2.082,50.554],[-1.939,50.578],[-1.884,50.672],[-1.689,50.705],[-1.601,50.691],[-1.637,50.646],[-1.425,50.613],[-1.324,50.548],[-1.162,50.583],[-1.041,50.691],[-1.088,50.752],[-0.937,50.759],[-0.786,50.705],[-0.711,50.75],[-0.176,50.808],[0.272,50.714],[0.387,50.806],[0.604,50.823],[0.758,50.903],[1.003,50.896],[1.008,50.995],[1.425,51.148],[1.414,51.303],[1.472,51.391],[0.994,51.365],[0.758,51.469],[0.981,51.613],[0.989,51.751],[1.203,51.77],[1.343,51.851],[1.329,51.907],[1.607,52.076],[1.664,52.268],[1.788,52.458],[1.794,52.6],[1.717,52.751],[1.274,52.962],[1.057,52.988],[0.47,52.975],[0.363,52.848],[0.272,52.841],[0.113,52.924],[0.417,53.134],[0.19,53.503],[0.036,53.589],[0.165,53.573],[0.135,53.674],[-0.173,54.005],[-0.159,54.069],[-0.033,54.132],[-0.211,54.201],[-0.706,54.561],[-1.121,54.661],[-1.241,54.761],[-1.324,54.962],[-1.489,55.154],[-1.461,55.193],[-1.535,55.281],[-1.524,55.346],[-1.568,55.373],[-1.535,55.427],[-1.596,55.547],[-1.772,55.702],[-1.868,55.707],[-2.082,55.909],[-2.554,56.023],[-2.579,56.069],[-2.881,56.057],[-2.947,55.989],[-3.065,55.963],[-3.233,55.995],[-3.249,56.028],[-3.101,56.034],[-3.134,56.098],[-2.931,56.191],[-2.791,56.176],[-2.554,56.281],[-2.774,56.352],[-2.769,56.453],[-2.483,56.588],[-2.488,56.652],[-2.178,56.888],[-2.178,56.963],[-2.021,57.139],[-2.054,57.181],[-1.958,57.309],[-1.75,57.452],[-1.805,57.62],[-2.093,57.726],[-2.417,57.694],[-2.865,57.723],[-3.038,57.684],[-3.296,57.745],[-3.87,57.61],[-4.043,57.61],[-3.73,57.883],[-3.958,57.87],[-3.958,57.938],[-3.131,58.308],[-3.01,58.456],[-3.095,58.507],[-2.991,58.65],[-3.09,58.711]];
+
+  (function () {
+    const DATA = window.FORECAST_DATA;
+    if (!DATA) { document.getElementById('sName').textContent = 'data.js not found'; return; }
+    const THR = DATA.threshold, LOGTHR = Math.log(THR);
+    document.getElementById('thr').textContent = THR;
+    document.getElementById('genNote').textContent = ' Model fit ' + DATA.generated + '.';
+
+    // --- maths ---
+    function erf(x) {
+      const t = 1 / (1 + 0.3275911 * Math.abs(x));
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return x >= 0 ? y : -y;
+    }
+    const SQRT2 = Math.SQRT2;
+    function ncdf(x) { return 0.5 * (1 + erf(x / SQRT2)); }
+    function seasonTerms(doy) { const a = 2 * Math.PI * doy / 365.25; return [Math.sin(a), Math.cos(a)]; }
+    function mu(s, rain, doy) { const [si, co] = seasonTerms(doy); return s.beta[0] + s.beta[1] * rain + s.beta[2] * si + s.beta[3] * co; }
+    // Mean seasonal terms over the bathing season (doy 121–273). The season
+    // contribution is measured against this — a typical bathing-season day — rather
+    // than the annual average the slider never shows, so the bar reads "dirtier /
+    // cleaner than a normal summer day" and crosses zero across the range.
+    const SEASON0 = (() => { let si = 0, co = 0, n = 0; for (let doy = 121; doy <= 273; doy++) { const [a, b] = seasonTerms(doy); si += a; co += b; n++; } return [si / n, co / n]; })();
+    function pExceed(s, rain, doy) { return ncdf((mu(s, rain, doy) - LOGTHR) / s.sigma); }
+
+    // colour ramp blue -> mid -> magenta, emphasising the low range where most sites live
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function hex(c) { return c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+    const C_BLUE = '#3c78d8', C_MAG = '#b0447a';
+    const BLUE = [60, 120, 216], MID = [156, 111, 176], MAG = [176, 68, 122];
+    function colour(p) {
+      let t = Math.min(1, p / 0.25); // saturate at 25%
+      let c = t < 0.5 ? [lerp(BLUE[0], MID[0], t*2), lerp(BLUE[1], MID[1], t*2), lerp(BLUE[2], MID[2], t*2)]
+                      : [lerp(MID[0], MAG[0], (t-0.5)*2), lerp(MID[1], MAG[1], (t-0.5)*2), lerp(MID[2], MAG[2], (t-0.5)*2)];
+      return '#' + hex(c);
+    }
+
+    // --- map projection ---
+    const sites = DATA.sites.filter(s => s.lat && s.long);
+    const lats = sites.map(s => s.lat), lons = sites.map(s => s.long);
+    const latMin = Math.min(...lats) - 0.3, latMax = Math.max(...lats) + 0.3;
+    const lonMin = Math.min(...lons) - 0.3, lonMax = Math.max(...lons) + 0.3;
+    const cosLat = Math.cos((latMin + latMax) / 2 * Math.PI / 180);
+    const W = 600, PAD = 20;
+    const spanLon = (lonMax - lonMin) * cosLat, spanLat = (latMax - latMin);
+    const H = Math.round((W - 2 * PAD) * spanLat / spanLon) + 2 * PAD;
+    const mapSvg = document.getElementById('map');
+    mapSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    function projX(lon) { return PAD + (lon - lonMin) * cosLat / spanLon * (W - 2 * PAD); }
+    function projY(lat) { return PAD + (latMax - lat) / spanLat * (H - 2 * PAD); }
+    function px(s) { return projX(s.long); }
+    function py(s) { return projY(s.lat); }
+    // Grey GB landmass drawn behind the points, projected with the same mapping so
+    // it registers with the dots (Scotland falls above the England-framed viewBox).
+    const outlinePath = 'M' + UK_OUTLINE.map(([lon, lat]) => projX(lon).toFixed(1) + ' ' + projY(lat).toFixed(1)).join(' L') + ' Z';
+
+    let selected = sites.find(s => s.point === '04700') || sites[0];
+
+    function rain() { return parseFloat(document.getElementById('rain').value); }
+    function season() { return parseInt(document.getElementById('season').value, 10); }
+
+    function drawMap() {
+      const r = rain(), d = season();
+      let html = `<path d="${outlinePath}" fill="#edf0f4" stroke="#cfd6df" stroke-width="0.8" stroke-linejoin="round"/>`;
+      // ordered so higher-risk dots draw on top
+      const ordered = sites.map(s => ({ s, p: pExceed(s, r, d) })).sort((a, b) => a.p - b.p);
+      for (const { s, p } of ordered) {
+        const sel = s.point === selected.point ? ' sel' : '';
+        html += `<circle class="dot${sel}" data-pt="${s.point}" cx="${px(s).toFixed(1)}" cy="${py(s).toFixed(1)}" r="${s.point===selected.point?6:4.5}" fill="${colour(p)}" stroke="#fff" stroke-width="0.8"><title>${s.name}: ${(100*p).toFixed(1)}%</title></circle>`;
+      }
+      mapSvg.innerHTML = html;
+      mapSvg.querySelectorAll('.dot').forEach(el => el.addEventListener('click', () => {
+        selected = sites.find(s => s.point === el.getAttribute('data-pt'));
+        drawAll();
+      }));
+      const hi = ordered[ordered.length - 1];
+      document.getElementById('mapNote').textContent =
+        `${sites.length} sites · highest now: ${hi.s.name} (${(100*hi.p).toFixed(0)}%)`;
+    }
+
+    function drawAttrib() {
+      const s = selected, r = rain(), d = season();
+      const s0 = s.beta[2] * SEASON0[0] + s.beta[3] * SEASON0[1];               // typical-season seasonal level
+      const pBase = ncdf((s.beta[0] + s0 - LOGTHR) / s.sigma);                  // dry, typical-season day
+      const pRain = ncdf((s.beta[0] + s.beta[1]*r + s0 - LOGTHR) / s.sigma);     // + rain
+      const pFull = pExceed(s, r, d);                                           // + this day's season
+      const rainPush = pRain - pBase, seasonPush = pFull - pRain;
+      const rows = [
+        { name: 'baseline', v: pBase, css: 'var(--slate)' },
+        { name: 'rain', v: rainPush, css: 'var(--blue)' },
+        { name: 'season', v: seasonPush, css: 'var(--magenta)' },
+      ];
+      // The waterfall runs 0 → pBase → pRain → pFull; a negative season push makes
+      // pBase/pRain exceed pFull, so the bars must be scaled by the furthest reach,
+      // not the final value, or they overflow the track and the page.
+      const scale = Math.max(0.02, pBase, pRain, pFull);
+      const clamp = x => Math.max(0, Math.min(100, x));
+      let html = '';
+      let acc = 0;
+      for (const row of rows) {
+        const leftRaw = row.name === 'baseline' ? 0 : (row.v >= 0 ? acc : acc + row.v) / scale * 100;
+        const left = clamp(leftRaw);
+        const width = clamp(Math.min(Math.abs(row.v) / scale * 100, 100 - left));
+        html += `<div class="row"><span class="name">${row.name}</span>`
+             + `<span class="track"><span class="fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;background:${row.css}"></span></span>`
+             + `<span class="pct">${row.v >= 0 ? '+' : '−'}${(100*Math.abs(row.v)).toFixed(1)}%</span></div>`;
+        acc += row.v;
+      }
+      document.getElementById('attrib').innerHTML = html;
+    }
+
+    function drawCurve() {
+      const s = selected, d = season(), rNow = rain();
+      const svg = document.getElementById('curve');
+      const W = 600, H = 200, L = 44, R = 12, T = 12, B = 28;
+      const maxRain = 50;
+      let pmax = 0.0001;
+      for (let x = 0; x <= maxRain; x += 1) pmax = Math.max(pmax, pExceed(s, x, d));
+      pmax = Math.min(1, pmax * 1.15);
+      const X = r => L + r / maxRain * (W - L - R);
+      const Y = p => T + (1 - p / pmax) * (H - T - B);
+      let path = '';
+      for (let x = 0; x <= maxRain; x += 1) path += (x === 0 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(pExceed(s, x, d)).toFixed(1) + ' ';
+      // axes + gridlines
+      let g = `<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#ccc"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#ccc"/>`;
+      for (const pv of [0.25, 0.5, 0.75, 1].map(f => f * pmax)) {
+        g += `<text x="${L-6}" y="${(Y(pv)+3).toFixed(1)}" font-size="10" fill="#888" text-anchor="end">${Math.round(100*pv)}%</text>`;
+        g += `<line x1="${L}" y1="${Y(pv).toFixed(1)}" x2="${W-R}" y2="${Y(pv).toFixed(1)}" stroke="#f0f0f0"/>`;
+      }
+      for (const rv of [0, 10, 20, 30, 40, 50]) g += `<text x="${X(rv).toFixed(1)}" y="${H-10}" font-size="10" fill="#888" text-anchor="middle">${rv}</text>`;
+      g += `<text x="${(W+L)/2}" y="${H-1}" font-size="10" fill="#888" text-anchor="middle">antecedent rainfall (mm)</text>`;
+      // samples as ticks
+      let ticks = '';
+      for (const sm of (s.samples || [])) {
+        const x = X(Math.min(sm.rain, maxRain));
+        if (sm.state === 1) ticks += `<path d="M${x.toFixed(1)} ${T+4} l4 8 l-8 0 z" fill="${C_MAG}" opacity="0.85"/>`;
+        else ticks += `<path d="M${x.toFixed(1)} ${H-B-4} l4 -8 l-8 0 z" fill="${C_BLUE}" opacity="${sm.state===-1?0.35:0.7}"/>`;
+      }
+      // current rain marker
+      const cx = X(Math.min(rNow, maxRain)), cy = Y(pExceed(s, rNow, d));
+      const marker = `<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${H-B}" stroke="#bbb" stroke-dasharray="3 3"/>`
+                   + `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${C_MAG}" stroke="#fff" stroke-width="1.5"/>`;
+      svg.innerHTML = g + `<path d="${path}" fill="none" stroke="${C_BLUE}" stroke-width="2.5"/>` + ticks + marker;
+    }
+
+    function drawPanel() {
+      const s = selected, p = pExceed(s, rain(), season());
+      document.getElementById('sName').textContent = s.name;
+      document.getElementById('sMeta').textContent =
+        `Site ${s.point} · nearest gauge ${s.gauge} · fitted on ${s.n} samples`;
+      const el = document.getElementById('sP');
+      el.textContent = (100 * p).toFixed(1) + '%';
+      el.style.color = colour(p);
+      drawAttrib(); drawCurve();
+    }
+
+    function drawAll() { drawMap(); drawPanel(); }
+
+    document.getElementById('rain').addEventListener('input', e => {
+      document.getElementById('rainVal').textContent = parseFloat(e.target.value).toFixed(1) + ' mm';
+      drawAll();
+    });
+    document.getElementById('season').addEventListener('input', e => {
+      const dt = new Date(Date.UTC(2024, 0, 1) + (parseInt(e.target.value, 10) - 1) * 86400000);
+      document.getElementById('seasonVal').textContent =
+        dt.toLocaleDateString('en-GB', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+      drawAll();
+    });
+
+    drawAll();
+  })();
+</script>
+```
+
+## References and further reading
+
+::: {#refs}
+:::

@@ -27,6 +27,8 @@ Front matter, by example:
 ```yaml
 title: "How can a simulation be wrong?"
 draft: true            # listed only at /?drafts=1, kept out of the feed
+abstract: >-           # optional: makes this a research post (see below)
+  One or more paragraphs of plain text.
 images:                # thumbnails on the home page
 - "https://.../predictions-leading-to-actions.svg"
 cites:
@@ -38,6 +40,13 @@ nocite: |
 
 A question's parent is the first entry of its `cites` list, and its root is found by following parents upward; a post with no `cites` is a root. The home page groups questions by root, and the feed
 uses the root as each item's category.
+
+A post with an `abstract` is a research post: it is listed on the Research
+page, `research.html`, newest first and with its abstract in full, instead of
+on the home page. Everything else about it is the same: it cites and is cited,
+has a parent, and appears in the feed. The abstract is plain text, with a
+blank line between paragraphs. Draft research posts are listed only at
+`/research.html?drafts=1`.
 
 Obsidian's graph view and backlinks follow the `cites` wikilinks and the
 wikilinks in the prose, so the editor shows the same tree the site builds.
@@ -52,9 +61,18 @@ the references alone, via `_build/questions.py`:
 - Under each post, "Questions whose answers cite this one".
 - The home page, `index.html`: a search box over the questions, each shown
   with its diagrams as thumbnails.
+- The Research page, `research.html`: the same for posts with an `abstract`,
+  in larger panes that show it.
 - A warning for any link in an answer that bypasses the references, and a
   failed build for any citation that no bibliography defines.
 - Redirect pages for old post URLs listed in `_build/redirects.txt`.
+
+## Data behind a post
+
+Data a post's widget loads lives in `data/` and is served from `/data/`, so
+the post does not depend on another site. `data/bathing-water-forecaster.js`
+is a copy of the `data.js` written by `make site` in the
+bathing-water-forecaster repository; copy it across again after a refit.
 
 ## Publishing
 
