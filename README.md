@@ -71,8 +71,8 @@ the references alone, via `_build/questions.py`:
 
 Data a post's widget loads lives in `data/` and is served from `/data/`, so
 the post does not depend on another site. `data/bathing-water-forecaster.js`
-is a copy of the `data.js` written by `make site` in the
-bathing-water-forecaster repository; copy it across again after a refit.
+is written by `make data` in the bathing-water-forecaster repository, checked
+out alongside this one; commit it here after a refit.
 
 ## Publishing
 
