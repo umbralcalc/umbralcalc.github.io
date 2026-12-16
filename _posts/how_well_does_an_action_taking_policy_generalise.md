@@ -1,13 +1,13 @@
 ---
-title: How well does a policy generalise?
+title: "How well does an action-taking policy generalise?"
 cites:
-  - "[[how_do_i_set_up_a_simulation_to_learn_a_policy]]"
+  - "[[how_do_i_set_up_a_simulation_to_learn_an_action_taking_policy]]"
   - "[[is_a_sloppy_simulation_a_bad_one]]"
 nocite: |
   @transtrum2015
 ---
 
-# How well does a policy generalise?
+# How well does an action-taking policy generalise?
 <div style="height:0.75em;"></div>
 
 Which action-taking policy logic finds the best actions?

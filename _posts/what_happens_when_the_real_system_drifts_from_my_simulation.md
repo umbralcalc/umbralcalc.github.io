@@ -1,5 +1,5 @@
 ---
-title: "What happens when the system drifts?"
+title: "What happens when the real system drifts from my simulation?"
 draft: true
 cites:
 - "[[can_i_backtest_the_actions_a_simulation_recommends]]"
@@ -8,7 +8,7 @@ nocite: |
   @gama2014
 ---
 
-# What happens when the system drifts?
+# What happens when the real system drifts from my simulation?
 <div style="height:0.75em;"></div>
 
 Cover:

@@ -1,14 +1,14 @@
 ---
-title: "Can one trajectory be enough to estimate statistics?"
+title: "Can one simulation run be enough to estimate statistics?"
 images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/weighted-average.svg"
 cites:
-- "[[how_do_we_estimate_statistics_across_trajectories]]"
+- "[[how_do_we_estimate_statistics_across_simulation_runs]]"
 nocite: |
   @doucet2011, @gordon1993
 ---
 
-# Can one trajectory be enough to estimate statistics?
+# Can one simulation run be enough to estimate statistics?
 <div style="height:0.75em;"></div>
 
 Yes. If we have an accurate 'weighting model' for the past values, we can get an estimated mean state value from a weighted average over the full state partition history.

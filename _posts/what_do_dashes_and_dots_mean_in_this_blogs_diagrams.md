@@ -1,16 +1,16 @@
 ---
-title: "What do dashes and dots mean?"
+title: "What do dashes and dots mean in this blog's diagrams?"
 images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/blog-dashes-and-dots.svg"
 cites:
 - "[[what_is_the_visual_grammar_of_this_blog]]"
-- "[[what_do_the_shapes_mean]]"
-- "[[what_do_the_arrows_mean]]"
+- "[[what_do_the_shapes_mean_in_this_blogs_diagrams]]"
+- "[[what_do_the_arrows_mean_in_this_blogs_diagrams]]"
 nocite: |
   @clevelandmcgill1984
 ---
 
-# What do dashes and dots mean?
+# What do dashes and dots mean in this blog's diagrams?
 <div style="height:0.75em;"></div>
 
 The blog uses dashed and dotted lines in different ways.

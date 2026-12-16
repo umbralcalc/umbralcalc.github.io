@@ -1,14 +1,14 @@
 ---
-title: How do state partitions share information?
+title: "How do the parts of a simulation share information?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/partition-timeline-composition.svg
 cites:
-- "[[how_are_a_partitions_next_values_calculated]]"
+- "[[how_does_a_simulation_calculate_its_next_values]]"
 nocite: |
   @grimm2006
 ---
 
-# How do state partitions share information?
+# How do the parts of a simulation share information?
 <div style="height:0.75em;"></div>
 
 In two ways: by reading each other's histories, and by passing freshly calculated values straight into each other's parameters.

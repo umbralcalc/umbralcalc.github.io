@@ -3,7 +3,7 @@ title: What is a conditional probability in a simulation?
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/conditional-probability.svg
 cites:
-- "[[how_is_the_probability_of_a_state_partition_history_evaluated]]"
+- "[[how_do_we_calculate_the_probability_of_a_simulated_history]]"
 nocite: |
   @sarkka2013, @chopin2020
 ---

@@ -1,6 +1,6 @@
 ---
 
-title: "Why no mathematical symbols?"
+title: "Why does this blog avoid mathematical symbols?"
 images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/diagrams-vs-symbols.svg"
 nocite: |
@@ -11,7 +11,7 @@ cites:
 
 ---
 
-# Why no mathematical symbols?
+# Why does this blog avoid mathematical symbols?
 <div style="height:0.75em;"></div>
 
 Mathematical concepts and tools are absolutely essential to understanding and deriving deeper relationships when analysing systems in the real world.

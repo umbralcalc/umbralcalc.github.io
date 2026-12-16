@@ -4,7 +4,7 @@ images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/embedded-simulation-run.svg
 cites:
 - "[[what_is_a_simulation_run]]"
-- "[[how_do_state_partitions_share_information]]"
+- "[[how_do_the_parts_of_a_simulation_share_information]]"
 nocite: |
   @sarkka2013
 ---

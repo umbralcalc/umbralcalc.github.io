@@ -3,7 +3,7 @@ title: What is a simulation run?
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/simulation-run.svg
 cites:
-- "[[how_are_the_histories_updated_after_a_step]]"
+- "[[how_does_a_simulation_update_its_history_after_a_step]]"
 nocite: |
   @lawkelton2014
 ---

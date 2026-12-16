@@ -4,7 +4,7 @@ images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/data-streaming.svg"
 cites:
 - "[[what_objective_does_a_simulation_learn_against]]"
-- "[[what_is_a_state_partition]]"
+- "[[what_is_a_state_partition_in_a_simulation]]"
 nocite: |
   @cranmer2020, @gordon1993
 ---

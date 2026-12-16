@@ -1,5 +1,5 @@
 ---
-title: What is a policy?
+title: "What is an action-taking policy?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/action-taking-policy.svg
 cites:
@@ -9,7 +9,7 @@ nocite: |
   @suttonbarto2018
 ---
 
-# What is a policy?
+# What is an action-taking policy?
 <div style="height:0.75em;"></div>
 
 Action-taking policies define the logic which take in the state of the world and map it to a taken action at any moment in time.

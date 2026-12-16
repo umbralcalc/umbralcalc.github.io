@@ -1,14 +1,14 @@
 ---
-title: Is there a structure to agent-accelerated work?
+title: "Is there a structure to AI-accelerated work?"
 nocite: |
   @horvitz1999, @christiano2017, @galbraith1974, @bainbridge1983, @brynjolfsson2025, @larmanbasili2003
 cites:
-  - "[[is_black_box_ai_an_accelerator]]"
+  - "[[is_black_box_ai_an_accelerator_for_world_models]]"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/aligner-implementer.svg
 ---
 
-# Is there a structure to agent-accelerated work?
+# Is there a structure to AI-accelerated work?
 <div style="height:0.75em;"></div>
 
 We can separate roles in any piece of work into two distinct categories: the 'aligner' and the 'implementer'. Economists would call these the ['principal' and the 'agent'](#ref-jensenmeckling1976), but since 'agent' is about to mean something else here, we will keep the names above.

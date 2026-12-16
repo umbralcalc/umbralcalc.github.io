@@ -3,8 +3,8 @@ title: How do we prioritise human alignment in the age of AI?
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/agents-humans-interactions-model.svg
 cites:
-  - "[[is_there_a_structure_to_agent_accelerated_work]]"
-  - "[[is_black_box_ai_an_accelerator]]"
+  - "[[is_there_a_structure_to_ai_accelerated_work]]"
+  - "[[is_black_box_ai_an_accelerator_for_world_models]]"
 nocite: |
   @stassertitus1985, @mathieu2000, @carlile2002, @malonecrowston1994, @schmidtsimone1996, @jakesch2023, @sharma2023, @doshihauser2024, @dafoe2021, @amershi2019, @wattenberger2023
 ---

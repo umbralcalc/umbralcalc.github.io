@@ -1,15 +1,15 @@
 ---
-title: How do we get probabilities back from statistics?
+title: "How do we turn simulation statistics into probabilities?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/distributions.svg
 cites:
-- "[[can_one_trajectory_be_enough_to_estimate_statistics]]"
-- "[[how_do_we_estimate_statistics_across_trajectories]]"
+- "[[can_one_simulation_run_be_enough_to_estimate_statistics]]"
+- "[[how_do_we_estimate_statistics_across_simulation_runs]]"
 nocite: |
   @sarkka2013, @doucet2011
 ---
 
-# How do we get probabilities back from statistics?
+# How do we turn simulation statistics into probabilities?
 <div style="height:0.75em;"></div>
 
 Through a model that maps estimated statistics back onto probabilities of state values.

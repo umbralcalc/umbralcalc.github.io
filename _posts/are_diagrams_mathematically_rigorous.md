@@ -3,7 +3,7 @@ title: "Are diagrams mathematically rigorous?"
 images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/maths-to-diagrams.svg"
 cites:
-- "[[why_no_mathematical_symbols]]"
+- "[[why_does_this_blog_avoid_mathematical_symbols]]"
 nocite: |
   @harel1988
 ---

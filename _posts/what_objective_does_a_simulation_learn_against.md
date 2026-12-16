@@ -4,7 +4,7 @@ images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/objectives.svg"
 cites:
 - "[[why_should_i_simulate_the_real_world]]"
-- "[[how_do_we_get_probabilities_back_from_statistics]]"
+- "[[how_do_we_turn_simulation_statistics_into_probabilities]]"
 nocite: |
   @cranmer2020
 ---

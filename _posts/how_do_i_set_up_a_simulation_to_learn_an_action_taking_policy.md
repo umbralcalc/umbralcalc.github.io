@@ -1,14 +1,14 @@
 ---
-title: How do I set up a simulation to learn a policy?
+title: "How do I set up a simulation to learn an action-taking policy?"
 cites:
-  - "[[what_is_a_policy]]"
+  - "[[what_is_an_action_taking_policy]]"
   - "[[what_objective_does_a_simulation_learn_against]]"
-  - "[[what_is_a_state_partition]]"
+  - "[[what_is_a_state_partition_in_a_simulation]]"
 nocite: |
   @suttonbarto2018
 ---
 
-# How do I set up a simulation to learn a policy?
+# How do I set up a simulation to learn an action-taking policy?
 <div style="height:0.75em;"></div>
 
 If we want to learn parameters which correspond to optimal simulation trajectories, we first need to specify what 'optimal' means.

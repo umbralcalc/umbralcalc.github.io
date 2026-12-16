@@ -2,7 +2,7 @@
 title: "Which simulation should I use to take an action?"
 draft: true
 cites:
-- "[[how_sensitive_is_my_action_to_the_simulation]]"
+- "[[how_sensitive_is_my_best_action_to_the_simulations_assumptions]]"
 - "[[how_do_i_choose_between_simulation_structures]]"
 nocite: |
   @kassraftery1995, @pearl2009

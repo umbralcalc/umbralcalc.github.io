@@ -1,15 +1,15 @@
 ---
-title: "How do we estimate statistics across trajectories?"
+title: "How do we estimate statistics across simulation runs?"
 images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/average-across-trajectories.svg"
 cites:
-- "[[why_cant_we_track_every_possible_trajectory]]"
+- "[[why_cant_we_track_every_possible_simulation_trajectory]]"
 - "[[why_think_about_a_simulation_probabilistically]]"
 nocite: |
   @owen2013
 ---
 
-# How do we estimate statistics across trajectories?
+# How do we estimate statistics across simulation runs?
 <div style="height:0.75em;"></div>
 
 By averaging over many simulation runs, timestep by timestep.

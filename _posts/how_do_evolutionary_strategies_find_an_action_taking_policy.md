@@ -1,14 +1,14 @@
 ---
-title: How do evolutionary strategies find a policy?
+title: "How do evolutionary strategies find an action-taking policy?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/optimising-evolutionary-strategies.svg
 cites:
-  - "[[what_is_discounted_future_reward]]"
+  - "[[what_is_discounted_future_reward_in_decision_making]]"
 nocite: |
   @hansen2001, @salimans2017
 ---
 
-# How do evolutionary strategies find a policy?
+# How do evolutionary strategies find an action-taking policy?
 <div style="height:0.75em;"></div>
 
 The [evolutionary strategies](#ref-wiki_evolution_strategy) algorithm can be applied to search future simulation trajectories to find the best set of policy parameters needed to achieve some discounted future reward.

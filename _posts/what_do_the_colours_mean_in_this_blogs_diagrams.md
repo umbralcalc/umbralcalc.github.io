@@ -1,5 +1,5 @@
 ---
-title: "What do the colours mean?"
+title: "What do the colours mean in this blog's diagrams?"
 images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/blog-colour-scheme.svg"
 cites:
@@ -8,7 +8,7 @@ nocite: |
   @crameri2020
 ---
 
-# What do the colours mean?
+# What do the colours mean in this blog's diagrams?
 <div style="height:0.75em;"></div>
 
 The blog has a consistent visual scheme of 3 main colours in addition to plain white.

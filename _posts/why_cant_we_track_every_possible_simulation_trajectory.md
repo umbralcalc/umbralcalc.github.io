@@ -1,5 +1,5 @@
 ---
-title: Why can't we track every possible trajectory?
+title: "Why can't we track every possible simulation trajectory?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/coin-flips-tree.svg
 cites:
@@ -8,7 +8,7 @@ nocite: |
   @owen2013, @chopin2020
 ---
 
-# Why can't we track every possible trajectory?
+# Why can't we track every possible simulation trajectory?
 <div style="height:0.75em;"></div>
 
 Because the number of possible histories grows every step, and quickly becomes impossible to store.

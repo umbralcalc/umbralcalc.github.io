@@ -1,14 +1,14 @@
 ---
-title: What is discounted future reward?
+title: "What is discounted future reward in decision-making?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/discounted-future-reward.svg
 cites:
-  - "[[how_do_i_set_up_a_simulation_to_learn_a_policy]]"
+  - "[[how_do_i_set_up_a_simulation_to_learn_an_action_taking_policy]]"
 nocite: |
   @suttonbarto2018
 ---
 
-# What is discounted future reward?
+# What is discounted future reward in decision-making?
 <div style="height:0.75em;"></div>
 
 The 'discounted future reward' is a quantity we can specify that a simulation trajectory will have accumulated into the future, accounting for increasing distance into the future by 'discounting' it gradually with a weighting.

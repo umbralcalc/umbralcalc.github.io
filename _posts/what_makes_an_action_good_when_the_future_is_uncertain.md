@@ -1,5 +1,5 @@
 ---
-title: What makes an action good?
+title: "What makes an action good when the future is uncertain?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/possible-outcome-trajectories.svg
 cites:
@@ -9,7 +9,7 @@ nocite: |
   @mauboussin2012, @suttonbarto2018
 ---
 
-# What makes an action good?
+# What makes an action good when the future is uncertain?
 <div style="height:0.75em;"></div>
 
 From the [[why_think_about_a_simulation_probabilistically|probabilistic perspective]], we only ever see _one_ action-to-outcome pairing in most real world action-taking scenarios. The fuller range of possibilities that a simulation represents is much larger.

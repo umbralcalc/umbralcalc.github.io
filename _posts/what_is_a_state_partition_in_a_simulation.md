@@ -1,5 +1,5 @@
 ---
-title: "What is a state partition?"
+title: "What is a state partition in a simulation?"
 images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/state-partitions.svg"
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/state-partition-history.svg"
@@ -9,7 +9,7 @@ nocite: |
   @grimm2006, @durbinkoopman2012
 ---
 
-# What is a state partition?
+# What is a state partition in a simulation?
 <div style="height:0.75em;"></div>
 
 A state partition is one piece of a simulation's 'state'. Simulations have a 'state' associated to them for each value of time.

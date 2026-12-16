@@ -1,15 +1,15 @@
 ---
-title: How are a partition's next values calculated?
+title: "How does a simulation calculate its next values?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/state-partition-histories.svg
 cites:
-- "[[what_is_a_state_partition]]"
-- "[[what_decides_when_the_next_timestep_happens]]"
+- "[[what_is_a_state_partition_in_a_simulation]]"
+- "[[what_decides_when_a_simulations_next_timestep_happens]]"
 nocite: |
   @durbinkoopman2012
 ---
 
-# How are a partition's next values calculated?
+# How does a simulation calculate its next values?
 <div style="height:0.75em;"></div>
 
 By a calculation chosen for that partition, which reads the simulation's histories and the partition's own parameters and then returns its next values.

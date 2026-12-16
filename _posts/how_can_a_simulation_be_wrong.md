@@ -3,7 +3,7 @@ title: How can a simulation be wrong?
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/predictions-leading-to-actions.svg
 cites:
-  - "[[what_if_i_can_only_partly_observe_the_system]]"
+  - "[[what_if_i_can_only_partly_observe_the_system_im_simulating]]"
 nocite: |
   @box1976, @sargent2013, @saltelli2019
 ---

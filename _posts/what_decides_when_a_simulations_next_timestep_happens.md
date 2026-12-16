@@ -1,5 +1,5 @@
 ---
-title: What decides when the next timestep happens?
+title: "What decides when a simulation's next timestep happens?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/timeline.svg
 cites:
@@ -8,7 +8,7 @@ nocite: |
   @lawkelton2014
 ---
 
-# What decides when the next timestep happens?
+# What decides when a simulation's next timestep happens?
 <div style="height:0.75em;"></div>
 
 A calculation of our own choosing, which we call 'advance time'.

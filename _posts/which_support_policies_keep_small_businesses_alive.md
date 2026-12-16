@@ -4,7 +4,7 @@ images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/business-survival-code.svg
 cites:
 - "[[how_can_simulations_help_me_take_better_actions]]"
-- "[[what_is_a_state_partition]]"
+- "[[what_is_a_state_partition_in_a_simulation]]"
 - "[[how_does_a_simulation_learn_its_parameters_from_data]]"
 nocite: "@mata1994, @geroski1995, @stochadex"
 ---

@@ -1,12 +1,12 @@
 ---
-title: "Is black box AI an accelerator?"
+title: "Is black box AI an accelerator for world models?"
 cites:
 - "[[why_keep_humans_in_the_loop_with_world_models]]"
 nocite: |
   @jumper2021
 ---
 
-# Is black box AI an accelerator?
+# Is black box AI an accelerator for world models?
 <div style="height:0.75em;"></div>
 
 Black box AI may not be the answer to all problems, but it is clearly an enormous accelerator for developing world models and making them more performant (in both runtime and predictivity).

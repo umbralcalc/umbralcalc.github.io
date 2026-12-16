@@ -1,5 +1,5 @@
 ---
-title: When does specialised hardware help?
+title: "When does specialised hardware speed up a simulation?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/specialised-classical-batch.svg
 cites:
@@ -8,7 +8,7 @@ nocite: |
   @jouppi2017
 ---
 
-# When does specialised hardware help?
+# When does specialised hardware speed up a simulation?
 <div style="height:0.75em;"></div>
 
 When a batch of timesteps can be evaluated as dense arithmetic and fits in the device's memory, so that the time saved outweighs the time spent moving data to and from the CPU.

@@ -1,13 +1,13 @@
 ---
-title: How are the histories updated after a step?
+title: "How does a simulation update its history after a step?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/update-time-history.svg
 cites:
-- "[[how_are_a_partitions_next_values_calculated]]"
+- "[[how_does_a_simulation_calculate_its_next_values]]"
 
 ---
 
-# How are the histories updated after a step?
+# How does a simulation update its history after a step?
 <div style="height:0.75em;"></div>
 
 All at once, so that every partition stays in step with the simulation's clock.

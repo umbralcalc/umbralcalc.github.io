@@ -5,7 +5,7 @@ images:
 
 cites:
 - "[[how_can_simulations_help_me_take_better_actions]]"
-- "[[what_is_a_state_partition]]"
+- "[[what_is_a_state_partition_in_a_simulation]]"
 - "[[how_does_a_simulation_learn_its_parameters_from_data]]"
 nocite: |
   @albadi2008, @palensky2011, @siano2014, @stochadex

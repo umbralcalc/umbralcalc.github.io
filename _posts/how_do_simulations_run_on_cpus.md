@@ -5,7 +5,7 @@ images:
 - "https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/cpu-stepwise-architectures.svg"
 cites:
 - "[[what_is_a_simulation_run]]"
-- "[[how_are_a_partitions_next_values_calculated]]"
+- "[[how_does_a_simulation_calculate_its_next_values]]"
 nocite: |
   @lawkelton2014
 ---

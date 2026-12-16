@@ -12,7 +12,7 @@ Obsidian vault: open the repository root in Obsidian and each post is a note.
 - **Answer.** Free prose, with diagrams and widgets wherever they help. Any
   assumptions, justifications and caveats are written into the answer. When
   the answer leans on another question, link it as a wikilink,
-  `[[what_is_a_state_partition|state partition]]`; when it leans on a paper,
+  `[[what_is_a_state_partition_in_a_simulation|state partition]]`; when it leans on a paper,
   link the words to its bibliography entry as `[those words](#ref-KEY)`. The
   answer never links straight out to the web.
 - **References and further reading.** Printed from `_refs/references.bib`
@@ -31,7 +31,7 @@ images:                # thumbnails on the home page
 - "https://.../predictions-leading-to-actions.svg"
 cites:
 - "[[how_can_i_trust_the_actions_i_take_in_simulations]]"   # first entry = parent
-- "[[what_if_i_can_only_partly_observe_the_system]]"
+- "[[what_if_i_can_only_partly_observe_the_system_im_simulating]]"
 nocite: |
   @box1976, @sargent2013
 ```

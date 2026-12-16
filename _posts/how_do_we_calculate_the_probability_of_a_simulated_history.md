@@ -1,15 +1,15 @@
 ---
-title: How is the probability of a state partition history evaluated?
+title: "How do we calculate the probability of a simulated history?"
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/evaluate-probability-partition.svg
 cites:
 - "[[why_think_about_a_simulation_probabilistically]]"
-- "[[how_are_a_partitions_next_values_calculated]]"
+- "[[how_does_a_simulation_calculate_its_next_values]]"
 nocite: |
   @sarkka2013
 ---
 
-# How is the probability of a state partition history evaluated?
+# How do we calculate the probability of a simulated history?
 <div style="height:0.75em;"></div>
 
 With a calculation that looks much like the one which computes a partition's next values, except that it reads a history and returns how probable it is instead of advancing it.
