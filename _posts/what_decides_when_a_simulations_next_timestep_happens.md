@@ -11,7 +11,9 @@ nocite: |
 # What decides when a simulation's next timestep happens?
 <div style="height:0.75em;"></div>
 
-A calculation of our own choosing, which we call 'advance time'.
+This basically depends on the simulation type. 
+
+Let's call the operation which does this 'advance time'.
 
 New states of the simulation may happen at different times, so something has to determine where those times fall along the simulation timeline.
 

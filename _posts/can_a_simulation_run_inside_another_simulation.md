@@ -12,7 +12,7 @@ nocite: |
 # Can a simulation run inside another simulation?
 <div style="height:0.75em;"></div>
 
-Yes, and it turns out to be one of the more fundamental building blocks in practice.
+Yes, and this actually turns out to be one of the more fundamental building blocks for simulations in practice.
 
 Enabling whole 'inner' simulation runs to start and complete within each timestep of an 'outer' simulation run is very useful. We shall call these 'embedded simulation runs'.
 

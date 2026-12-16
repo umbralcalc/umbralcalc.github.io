@@ -12,7 +12,7 @@ nocite: |
 # What is an action-taking policy?
 <div style="height:0.75em;"></div>
 
-Action-taking policies define the logic which take in the state of the world and map it to a taken action at any moment in time.
+Action-taking policies define the logic which takes in the state of the world and maps it to a taken action at any moment in time.
 
 <center><img src="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/action-taking-policy.svg"/></center>
 

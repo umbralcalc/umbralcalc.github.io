@@ -12,7 +12,7 @@ nocite: |
 # Can a simulation learn as the data arrives?
 <div style="height:0.75em;"></div>
 
-Yes, by updating its parameter estimates each time a new data point arrives rather than refitting to the whole batch. 
+Yes, it often can. You can typically do this by updating the simulation's parameter estimates each time a new data point arrives rather than refitting to a larger period of time all in one go.
 
 The data probabilities of simulation trajectories can be interpreted as probabilities of simulation parameters, often accompanied by some simulation noise to account for differences between trajectories even with the same parameters.
 

@@ -1,8 +1,8 @@
 ---
-title: "Why does the simulation predict what it does?"
+title: Why does the simulation predict what it does?
 draft: true
 cites:
-- "[[how_sensitive_is_my_best_action_to_the_simulations_assumptions]]"
+  - "[[how_sensitive_is_the_best_action_to_the_simulations_assumptions]]"
 nocite: |
   @lundberg2017
 ---

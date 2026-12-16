@@ -1,7 +1,7 @@
 ---
-title: "How well does an action-taking policy generalise?"
+title: How well does an action-taking policy generalise?
 cites:
-  - "[[how_do_i_set_up_a_simulation_to_learn_an_action_taking_policy]]"
+  - "[[how_do_i_set_up_a_simulation_to_learn_an_optimal_action_taking_policy]]"
   - "[[is_a_sloppy_simulation_a_bad_one]]"
 nocite: |
   @transtrum2015

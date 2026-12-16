@@ -12,7 +12,7 @@ nocite: |
 # How does a simulation calculate its next values?
 <div style="height:0.75em;"></div>
 
-By a calculation chosen for that partition, which reads the simulation's histories and the partition's own parameters and then returns its next values.
+It uses a calculation chosen for that partition, which reads the simulation's histories and the partition's own parameters and then returns its next values.
 
 To see what that calculation has to read, it helps to have an overall simulation data view: a 'state partition histories' structure, which is a collection of each state partition history that exists within the simulation.
 

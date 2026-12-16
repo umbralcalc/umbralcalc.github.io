@@ -1,5 +1,5 @@
 ---
-title: "How sensitive is my best action to the simulation's assumptions?"
+title: How sensitive is the best action to the simulation's assumptions?
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/changing-parameters.svg
 cites:
@@ -9,7 +9,7 @@ nocite: |
   @saltelli2019, @sobol2001
 ---
 
-# How sensitive is my best action to the simulation's assumptions?
+# How sensitive is the best action to the simulation's assumptions?
 <div style="height:0.75em;"></div>
 
 When we change the parameters of a simulation, its iteration at the same point in time may produce different outcomes, depending on the system state and its history (which may also have changed due to previous iterations in time being different).

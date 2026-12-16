@@ -1,9 +1,9 @@
 ---
-title: "What is discounted future reward in decision-making?"
+title: What is discounted future reward in decision-making?
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/discounted-future-reward.svg
 cites:
-  - "[[how_do_i_set_up_a_simulation_to_learn_an_action_taking_policy]]"
+  - "[[how_do_i_set_up_a_simulation_to_learn_an_optimal_action_taking_policy]]"
 nocite: |
   @suttonbarto2018
 ---

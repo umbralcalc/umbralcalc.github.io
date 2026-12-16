@@ -11,7 +11,7 @@ nocite: |
 # How does a simulation keep track of time?
 <div style="height:0.75em;"></div>
 
-By keeping a record of every time it has reached, newest first.
+It keeps a record of every time it has reached, newest first.
 
 Time is probably the most important variable to track in a simulation. This is because everything that happens within a simulation only has meaning with respect to the real world if we can trace what point in simulated time that it happened.
 

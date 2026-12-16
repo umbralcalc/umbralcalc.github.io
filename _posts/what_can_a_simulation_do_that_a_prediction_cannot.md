@@ -11,7 +11,7 @@ nocite: |
 # What can a simulation do that a prediction cannot?
 <div style="height:0.75em;"></div>
 
-In short: you can ask a simulation 'why'.
+Simulations can typically answer 'why did you predict this?' in ways that humans can understand.
 
 With simulations of the real world, in contrast to other predictive AI approaches, you can interrogate the internal state of the system to help validate the assumptions used in making a decision.
 

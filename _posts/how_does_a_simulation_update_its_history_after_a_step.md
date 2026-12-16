@@ -10,7 +10,7 @@ cites:
 # How does a simulation update its history after a step?
 <div style="height:0.75em;"></div>
 
-All at once, so that every partition stays in step with the simulation's clock.
+The simplest answer is to do this for all partitions at once, so that every partition stays in step with the simulation's clock.
 
 Having calculated the next values of each state partition and the next timestep, we should perform operations over the cumulative timesteps history and each state partition history to update their structures with this new data.
 

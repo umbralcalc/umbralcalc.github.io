@@ -12,7 +12,7 @@ nocite: |
 # How does a simulation learn its parameters from data?
 <div style="height:0.75em;"></div>
 
-By streaming the data in as a state partition, turning it into probabilities, and scoring simulation trajectories against them.
+It streams the data in as a state partition, turns them into probabilities, and scoring simulation trajectories against them.
 
 We start by streaming time-series data into our simulation by specifying it as a state partition.
 
