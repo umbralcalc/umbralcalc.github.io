@@ -70,7 +70,8 @@ the references alone, via `_build/questions.py`:
 ## Data behind a post
 
 Data a post's widget loads lives in `data/` and is served from `/data/`, so
-the post does not depend on another site. `data/bathing-water-forecaster.js`
+the post does not depend on another site. Each file is plain JSON, which the
+widget loads with `fetch`. `data/bathing-water-forecaster.json`
 is written by `make data` in the bathing-water-forecaster repository, checked
 out alongside this one; commit it here after a refit.
 
