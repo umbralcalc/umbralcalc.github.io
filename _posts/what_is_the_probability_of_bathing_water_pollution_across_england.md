@@ -13,11 +13,11 @@ nocite: |
 # What is the probability of bathing water pollution across England?
 <div style="height:0.75em;"></div>
 
-Each designated bathing water site is sampled for _E. coli_ roughly weekly in season. Drag the antecedent-rainfall and season sliders and watch the probability that the next sample exceeds the threshold move for every site at once on the map.
+Each designated bathing water site is sampled for _E. coli_ roughly weekly in season. Drag the rainfall and season sliders and watch the probability that the next sample exceeds the threshold move for every site at once on the map.
 
-Every probability is produced by one small simulation, fitted to each site's weekly lab history.
+Every probability is the average of three small simulations, each fitted to the site's weekly lab history. They differ only in how much recent rain they use: the last one, two or three days.
 
-This simulation treats the latent _E. coli_ concentration as a censored distribution whose level rises with recent rainfall and shifts through the season, then reads the chance of exceeding the threshold off the simulated distribution.
+Each simulation treats the latent _E. coli_ concentration as a censored distribution whose level rises with recent rainfall and shifts through the season, then reads the chance of exceeding the threshold off the simulated distribution.
 
 <center><img src="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/bathing-water-forecaster-code.svg" width="700" alt="The bathing-water forecaster simulation model, as code" /></center>
 
@@ -356,9 +356,14 @@ Some bathing waters respond to rain much more strongly than others, and for long
 <div class="bathing-water">
     <div class="controls">
       <div class="control">
-        <label>Antecedent rainfall <span class="val" id="rainVal">8 mm</span></label>
-        <input type="range" id="rain" min="0" max="50" step="0.5" value="8" />
-        <div class="muted">2-day rain total over the site's catchment gauge</div>
+        <label for="rain">Rain in the last day <span class="val" id="rainVal">4.0 mm</span></label>
+        <input type="range" id="rain" min="0" max="50" step="0.5" value="4" />
+        <div class="muted">At the site's nearest rain gauge</div>
+      </div>
+      <div class="control">
+        <label for="earlier">Rain in the two days before that <span class="val" id="earlierVal">4.0 mm</span></label>
+        <input type="range" id="earlier" min="0" max="50" step="0.5" value="4" />
+        <div class="muted">Total, split evenly over the two days</div>
       </div>
       <div class="control">
         <label>Time of season <span class="val" id="seasonVal">mid-July</span></label>
@@ -399,8 +404,8 @@ Some bathing waters respond to rain much more strongly than others, and for long
 
       <svg id="curve" viewBox="0 0 600 200" role="img" aria-label="Exceedance probability versus rainfall"></svg>
       <div class="muted">
-        Curve: P(exceed) vs antecedent rainfall at the chosen season. Ticks are this
-        site's recent resolved samples —
+        Curve: P(exceed) vs rain in the last day, at the chosen earlier rain and season.
+        Ticks are this site's recent resolved samples, placed by their last day of rain —
         <span style="color:var(--magenta)">▲ exceeded</span>,
         <span style="color:var(--blue)">▼ within limit</span>.
       </div>
@@ -409,7 +414,7 @@ Some bathing waters respond to rain much more strongly than others, and for long
 <br>
 ```
 
-The model is a censored log-normal on the lab count, driven by antecedent rainfall and a seasonal term. Exceedances are _rare_ (~2-3% of samples) and the truth is observed only weekly.
+The model is a censored log-normal on the lab count, driven by recent rainfall and a seasonal term. How long rain keeps affecting a site is uncertain, so each forecast averages three versions of the model, which use the rain over the last one, two and three days. Exceedances are _rare_ (~2-3% of samples) and the truth is observed only weekly.
 
 The link to this project can be found [here](#ref-bathing_water_forecaster).
 
@@ -443,13 +448,24 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     const SQRT2 = Math.SQRT2;
     function ncdf(x) { return 0.5 * (1 + erf(x / SQRT2)); }
     function seasonTerms(doy) { const a = 2 * Math.PI * doy / 365.25; return [Math.sin(a), Math.cos(a)]; }
-    function mu(s, rain, doy) { const [si, co] = seasonTerms(doy); return s.beta[0] + s.beta[1] * rain + s.beta[2] * si + s.beta[3] * co; }
+    // Rain total over the last `days` days, from the last day's rain and the total
+    // over the two days before it, split evenly.
+    function rainOver(days, rain, earlier) { return rain + earlier * Math.min(days - 1, 2) / 2; }
+    // Each site has one fit per rain window; the forecast is their mean probability.
+    function pAt(s, rain, earlier, si, co) {
+      let sum = 0;
+      s.fits.forEach((f, k) => {
+        const m = f.beta[0] + f.beta[1] * rainOver(DATA.windows[k], rain, earlier) + f.beta[2] * si + f.beta[3] * co;
+        sum += ncdf((m - LOGTHR) / f.sigma);
+      });
+      return sum / s.fits.length;
+    }
     // Mean seasonal terms over the bathing season (doy 121–273). The season
     // contribution is measured against this — a typical bathing-season day — rather
     // than the annual average the slider never shows, so the bar reads "dirtier /
     // cleaner than a normal summer day" and crosses zero across the range.
     const SEASON0 = (() => { let si = 0, co = 0, n = 0; for (let doy = 121; doy <= 273; doy++) { const [a, b] = seasonTerms(doy); si += a; co += b; n++; } return [si / n, co / n]; })();
-    function pExceed(s, rain, doy) { return ncdf((mu(s, rain, doy) - LOGTHR) / s.sigma); }
+    function pExceed(s, rain, earlier, doy) { return pAt(s, rain, earlier, ...seasonTerms(doy)); }
 
     // colour ramp blue -> mid -> magenta, emphasising the low range where most sites live
     function lerp(a, b, t) { return a + (b - a) * t; }
@@ -485,13 +501,14 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     let selected = sites.find(s => s.point === '04700') || sites[0];
 
     function rain() { return parseFloat(document.getElementById('rain').value); }
+    function earlier() { return parseFloat(document.getElementById('earlier').value); }
     function season() { return parseInt(document.getElementById('season').value, 10); }
 
     function drawMap() {
-      const r = rain(), d = season();
+      const r = rain(), e = earlier(), d = season();
       let html = `<path d="${outlinePath}" fill="#edf0f4" stroke="#cfd6df" stroke-width="0.8" stroke-linejoin="round"/>`;
       // ordered so higher-risk dots draw on top
-      const ordered = sites.map(s => ({ s, p: pExceed(s, r, d) })).sort((a, b) => a.p - b.p);
+      const ordered = sites.map(s => ({ s, p: pExceed(s, r, e, d) })).sort((a, b) => a.p - b.p);
       for (const { s, p } of ordered) {
         const sel = s.point === selected.point ? ' sel' : '';
         html += `<circle class="dot${sel}" data-pt="${s.point}" cx="${px(s).toFixed(1)}" cy="${py(s).toFixed(1)}" r="${s.point===selected.point?6:4.5}" fill="${colour(p)}" stroke="#fff" stroke-width="0.8"><title>${s.name}: ${(100*p).toFixed(1)}%</title></circle>`;
@@ -507,11 +524,10 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     }
 
     function drawAttrib() {
-      const s = selected, r = rain(), d = season();
-      const s0 = s.beta[2] * SEASON0[0] + s.beta[3] * SEASON0[1];               // typical-season seasonal level
-      const pBase = ncdf((s.beta[0] + s0 - LOGTHR) / s.sigma);                  // dry, typical-season day
-      const pRain = ncdf((s.beta[0] + s.beta[1]*r + s0 - LOGTHR) / s.sigma);     // + rain
-      const pFull = pExceed(s, r, d);                                           // + this day's season
+      const s = selected, r = rain(), e = earlier(), d = season();
+      const pBase = pAt(s, 0, 0, ...SEASON0);   // dry, typical-season day
+      const pRain = pAt(s, r, e, ...SEASON0);   // + rain
+      const pFull = pExceed(s, r, e, d);        // + this day's season
       const rainPush = pRain - pBase, seasonPush = pFull - pRain;
       const rows = [
         { name: 'baseline', v: pBase, css: 'var(--slate)' },
@@ -538,17 +554,17 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     }
 
     function drawCurve() {
-      const s = selected, d = season(), rNow = rain();
+      const s = selected, d = season(), rNow = rain(), e = earlier();
       const svg = document.getElementById('curve');
       const W = 600, H = 200, L = 44, R = 12, T = 12, B = 28;
       const maxRain = 50;
       let pmax = 0.0001;
-      for (let x = 0; x <= maxRain; x += 1) pmax = Math.max(pmax, pExceed(s, x, d));
+      for (let x = 0; x <= maxRain; x += 1) pmax = Math.max(pmax, pExceed(s, x, e, d));
       pmax = Math.min(1, pmax * 1.15);
       const X = r => L + r / maxRain * (W - L - R);
       const Y = p => T + (1 - p / pmax) * (H - T - B);
       let path = '';
-      for (let x = 0; x <= maxRain; x += 1) path += (x === 0 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(pExceed(s, x, d)).toFixed(1) + ' ';
+      for (let x = 0; x <= maxRain; x += 1) path += (x === 0 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(pExceed(s, x, e, d)).toFixed(1) + ' ';
       // axes + gridlines
       let g = `<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#ccc"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#ccc"/>`;
       for (const pv of [0.25, 0.5, 0.75, 1].map(f => f * pmax)) {
@@ -556,7 +572,7 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
         g += `<line x1="${L}" y1="${Y(pv).toFixed(1)}" x2="${W-R}" y2="${Y(pv).toFixed(1)}" stroke="#f0f0f0"/>`;
       }
       for (const rv of [0, 10, 20, 30, 40, 50]) g += `<text x="${X(rv).toFixed(1)}" y="${H-10}" font-size="10" fill="#888" text-anchor="middle">${rv}</text>`;
-      g += `<text x="${(W+L)/2}" y="${H-1}" font-size="10" fill="#888" text-anchor="middle">antecedent rainfall (mm)</text>`;
+      g += `<text x="${(W+L)/2}" y="${H-1}" font-size="10" fill="#888" text-anchor="middle">rain in the last day (mm)</text>`;
       // samples as ticks
       let ticks = '';
       for (const sm of (s.samples || [])) {
@@ -565,14 +581,14 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
         else ticks += `<path d="M${x.toFixed(1)} ${H-B-4} l4 -8 l-8 0 z" fill="${C_BLUE}" opacity="${sm.state===-1?0.35:0.7}"/>`;
       }
       // current rain marker
-      const cx = X(Math.min(rNow, maxRain)), cy = Y(pExceed(s, rNow, d));
+      const cx = X(Math.min(rNow, maxRain)), cy = Y(pExceed(s, rNow, e, d));
       const marker = `<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${H-B}" stroke="#bbb" stroke-dasharray="3 3"/>`
                    + `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${C_MAG}" stroke="#fff" stroke-width="1.5"/>`;
       svg.innerHTML = g + `<path d="${path}" fill="none" stroke="${C_BLUE}" stroke-width="2.5"/>` + ticks + marker;
     }
 
     function drawPanel() {
-      const s = selected, p = pExceed(s, rain(), season());
+      const s = selected, p = pExceed(s, rain(), earlier(), season());
       document.getElementById('sName').textContent = s.name;
       document.getElementById('sMeta').textContent =
         `Site ${s.point} · nearest gauge ${s.gauge} · fitted on ${s.n} samples`;
@@ -584,8 +600,8 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
 
     function drawAll() { drawMap(); drawPanel(); }
 
-    document.getElementById('rain').addEventListener('input', e => {
-      document.getElementById('rainVal').textContent = parseFloat(e.target.value).toFixed(1) + ' mm';
+    for (const id of ['rain', 'earlier']) document.getElementById(id).addEventListener('input', e => {
+      document.getElementById(id + 'Val').textContent = parseFloat(e.target.value).toFixed(1) + ' mm';
       drawAll();
     });
     document.getElementById('season').addEventListener('input', e => {
