@@ -422,25 +422,25 @@ Some bathing waters respond to rain much more strongly than others, and for long
 <br>
 ```
 
-The model is a censored log-normal on the lab count, driven by recent rainfall and a seasonal term. How long rain keeps affecting a site is uncertain, so each forecast averages three versions of the model, which use the rain over the last one, two and three days. Exceedances are _rare_ (~2-3% of samples) and the truth is observed only weekly.
+The model is a censored log-normal on the lab count, driven by recent rainfall and a seasonal term. The effect of rain levels off, so each extra millimetre counts for less than the one before. How long rain keeps affecting a site is uncertain, so each forecast averages three versions of the model, which use the rain over the last one, two and three days. Exceedances are _rare_ (~2-3% of samples) and the truth is observed only weekly.
 
 ## Where the forecast runs too high
 
-Read the highest probabilities as "high risk" rather than as exact odds. Tested on samples it had not seen, the model's forecasts of 50% or more averaged 68%, but only 45% of those samples exceeded the threshold. The gap widens with heavy rain:
+Read the highest probabilities as "high risk" rather than as exact odds. Tested on samples it had not seen, the model's forecasts of 50% or more averaged about 67%, but only 50% of those samples exceeded the threshold. The gap is widest after very heavy rain:
 
 | Rain in the last day | Average forecast | Actually exceeded |
-|---|---|---|
-| Under 20 mm | 3% | 2% |
-| 20 to 30 mm | 19% | 16% |
-| 30 to 40 mm | 34% | 24% |
-| 40 mm or more | 56% | 26% |
+| -------------------- | ---------------- | ----------------- |
+| Under 20 mm          | 3%               | 2%                |
+| 20 to 30 mm          | 18%              | 16%               |
+| 30 to 40 mm          | 27%              | 24%               |
+| 40 mm or more        | 41%              | 26%               |
 
 There are two main reasons:
 
-- **Pollution levels off in heavy rain, but the model does not.** It assumes every extra millimetre multiplies the _E. coli_ count by the same amount. In the data, the share of samples that exceed stops climbing at around 30 mm in a day. When we let the rain effect level off, the average forecast for the wettest days fell from 56% to 25%.
+- **Pollution levels off sooner than the model does.** The share of samples that exceed stops climbing at around 30 mm in a day. An earlier version of the model assumed that every extra millimetre had the same effect, and its forecasts for the wettest days averaged 56%. Letting the effect of rain level off brought that down to 41%, but the model still climbs a little too far.
 - **Very wet samples are rare.** A typical site has about 250 samples, and only three of them followed a day with 20 mm or more. A few unusual results can make a site look more sensitive to rain than it is. On the samples it was fitted to, the model's forecasts of 50% or more do come true about as often as they should.
 
-So keep the sliders to **30 mm in the last day**, **40 mm in the two days before that**, and **50 mm across all three**. Fewer than 1 in 100 of the samples we tested came after more rain than this, and for those the forecast averaged 29% while 19% exceeded. The map shows a warning when you go past any of these limits.
+So keep the first slider to **40 mm or less in the last day**. Fewer than 1 in 1,000 of the samples we tested came after more rain than this. The map shows a warning when you go past it.
 
 The link to this project can be found [here](#ref-bathing_water_forecaster).
 
@@ -477,11 +477,13 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     // Rain total over the last `days` days, from the last day's rain and the total
     // over the two days before it, split evenly.
     function rainOver(days, rain, earlier) { return rain + earlier * Math.min(days - 1, 2) / 2; }
+    // Rain's effect levels off: each further mm counts for less than the one before.
+    function rainEffect(mm) { return DATA.rainScale * Math.log1p(mm / DATA.rainScale); }
     // Each site has one fit per rain window; the forecast is their mean probability.
     function pAt(s, rain, earlier, si, co) {
       let sum = 0;
       s.fits.forEach((f, k) => {
-        const m = f.beta[0] + f.beta[1] * rainOver(DATA.windows[k], rain, earlier) + f.beta[2] * si + f.beta[3] * co;
+        const m = f.beta[0] + f.beta[1] * rainEffect(rainOver(DATA.windows[k], rain, earlier)) + f.beta[2] * si + f.beta[3] * co;
         sum += ncdf((m - LOGTHR) / f.sigma);
       });
       return sum / s.fits.length;
@@ -530,16 +532,16 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     function earlier() { return parseFloat(document.getElementById('earlier').value); }
     function season() { return parseInt(document.getElementById('season').value, 10); }
 
-    // Beyond these totals (mm) the backtest clearly over-predicts and few samples
-    // exist: see cmd/calibration in the project's repository.
-    const LIMIT = { day: 30, earlier: 40, total: 50 };
-    function beyond(r, e) { return r > LIMIT.day || e > LIMIT.earlier || r + e > LIMIT.total; }
+    // Beyond this much rain in the last day (mm) the backtest still clearly
+    // over-predicts and few samples exist: see cmd/calibration in the project's
+    // repository.
+    const MAX_DAY = 40;
 
     function drawLimits() {
-      const el = document.getElementById('limits'), over = beyond(rain(), earlier());
+      const el = document.getElementById('limits'), over = rain() > MAX_DAY;
       const html = over
         ? '<b>Too wet to trust.</b> Few samples were taken after this much rain, and the forecast runs too high.'
-        : `Best kept to ${LIMIT.day} mm in the last day, ${LIMIT.earlier} mm in the two days before, and ${LIMIT.total} mm in total.`;
+        : `Best kept to ${MAX_DAY} mm or less in the last day.`;
       if (el.dataset.over === String(over)) return; // only announce a change
       el.dataset.over = over;
       el.classList.toggle('over', over);
@@ -607,8 +609,8 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       const Y = p => T + (1 - p / pmax) * (H - T - B);
       let path = '';
       for (let x = 0; x <= maxRain; x += 1) path += (x === 0 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(pExceed(s, x, e, d)).toFixed(1) + ' ';
-      // rain beyond the trusted limits, given the earlier rain
-      const xLim = e > LIMIT.earlier ? 0 : Math.min(LIMIT.day, LIMIT.total - e);
+      // rain beyond the trusted limit
+      const xLim = MAX_DAY;
       const shade = `<rect x="${X(xLim).toFixed(1)}" y="${T}" width="${(X(maxRain) - X(xLim)).toFixed(1)}" height="${H-T-B}" fill="#f3f3f3"/>`
                   + `<text x="${W-R-6}" y="${H-B-18}" font-size="10" fill="#777" text-anchor="end">too wet to trust</text>`;
       // axes + gridlines
@@ -641,9 +643,9 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       const el = document.getElementById('sP');
       el.textContent = (100 * p).toFixed(1) + '%';
       el.style.color = colour(p);
-      document.getElementById('caution').textContent = beyond(rain(), earlier())
+      document.getElementById('caution').textContent = rain() > MAX_DAY
         ? 'This is more rain than the model can be trusted with, so the true chance is probably lower.'
-        : p >= 0.5 ? 'Read this as high risk, not exact odds: in testing, forecasts of 50% or more came true 45% of the time.' : '';
+        : p >= 0.5 ? 'Read this as high risk, not exact odds: in testing, forecasts of 50% or more came true 50% of the time.' : '';
       drawAttrib(); drawCurve();
     }
 
