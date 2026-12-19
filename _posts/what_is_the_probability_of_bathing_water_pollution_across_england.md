@@ -13,11 +13,11 @@ nocite: |
 # What is the probability of bathing water pollution across England?
 <div style="height:0.75em;"></div>
 
-Each designated bathing water site is sampled for _E. coli_ roughly weekly in season. Drag the rainfall and season sliders and watch the probability that the next sample exceeds the threshold move for every site at once on the map.
+Each designated bathing water site is sampled roughly weekly in season for two bacteria, _E. coli_ and intestinal enterococci. Drag the rainfall and season sliders and watch the probability that the next sample exceeds the threshold for either one move for every site at once on the map.
 
-Every probability is the average of three small simulations, each fitted to the site's weekly lab history. They differ only in how much recent rain they use: the last one, two or three days.
+Each bacterium has its own forecast, the average of three small simulations fitted to the site's weekly lab history. They differ only in how much recent rain they use: the last one, two or three days. The map shows the higher of the two forecasts.
 
-Each simulation treats the latent _E. coli_ concentration as a censored distribution whose level rises with recent rainfall and shifts through the season, then reads the chance of exceeding the threshold off the simulated distribution.
+Each simulation treats the latent bacteria concentration as a censored distribution whose level rises with recent rainfall and shifts through the season, then reads the chance of exceeding the threshold off the simulated distribution.
 
 <center><img src="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/bathing-water-forecaster-code.svg" width="700" alt="The bathing-water forecaster simulation model, as code" /></center>
 
@@ -401,10 +401,11 @@ Some bathing waters respond to rain much more strongly than others, and for long
         </div>
         <div class="readout">
           <div class="big" id="sP" style="color:var(--magenta)">—</div>
-          <div class="lbl">P(E. coli &gt; <span id="thr">500</span>)</div>
+          <div class="lbl">chance that either exceeds</div>
         </div>
       </div>
 
+      <div class="muted" id="sParts"></div>
       <div class="muted" id="caution"></div>
 
       <div class="attrib" id="attrib"></div>
@@ -413,8 +414,8 @@ Some bathing waters respond to rain much more strongly than others, and for long
       <div class="muted">
         Curve: P(exceed) vs rain in the last day, at the chosen earlier rain and season.
         Ticks are this site's recent resolved samples, placed by their last day of rain —
-        <span style="color:var(--magenta)">▲ exceeded</span>,
-        <span style="color:var(--blue)">▼ within limit</span>.
+        <span style="color:var(--magenta)">▲ either exceeded</span>,
+        <span style="color:var(--blue)">▼ both within limits</span>.
         Shading marks more rain than the model can be trusted with.
       </div>
     </div>
@@ -422,23 +423,27 @@ Some bathing waters respond to rain much more strongly than others, and for long
 <br>
 ```
 
-The model is a censored log-normal on the lab count, driven by recent rainfall and a seasonal term. The effect of rain levels off, so each extra millimetre counts for less than the one before. How long rain keeps affecting a site is uncertain, so each forecast averages three versions of the model, which use the rain over the last one, two and three days. Exceedances are _rare_ (~2-3% of samples) and the truth is observed only weekly.
+The model is a censored log-normal on each lab count, driven by recent rainfall and a seasonal term. The effect of rain levels off, so each extra millimetre counts for less than the one before. How long rain keeps affecting a site is uncertain, so each bacterium's forecast averages three versions of the model, which use the rain over the last one, two and three days.
 
-## Where the forecast runs too high
+A sample exceeds if it has more than 500 _E. coli_ or more than 200 enterococci per 100 ml. These are working cut-offs, not legal limits for a single sample. The chance that either exceeds is taken as the higher of the two forecasts, because the two bacteria tend to rise together: in testing, this beat treating them as even partly independent. Exceedances are _rare_ (about 5% of samples) and the truth is observed only weekly.
 
-Read the highest probabilities as "high risk" rather than as exact odds. Tested on samples it had not seen, the model's forecasts of 50% or more averaged about 67%, but only 50% of those samples exceeded the threshold. The gap is widest after very heavy rain:
+## How far to trust the forecast
+
+Tested on samples it had not seen, the forecast is right on average: it gave a 5% chance, and 5% of samples exceeded. It is less exact after heavy rain:
 
 | Rain in the last day | Average forecast | Actually exceeded |
 | -------------------- | ---------------- | ----------------- |
-| Under 20 mm          | 3%               | 2%                |
-| 20 to 30 mm          | 18%              | 16%               |
-| 30 to 40 mm          | 27%              | 24%               |
-| 40 mm or more        | 41%              | 26%               |
+| Under 20 mm          | 5%               | 5%                |
+| 20 to 30 mm          | 23%              | 27%               |
+| 30 to 40 mm          | 34%              | 39%               |
+| 40 mm or more        | 48%              | 40%               |
+
+It runs a little low between 20 and 40 mm, then too high beyond that. Read the highest probabilities as "high risk" rather than as exact odds: forecasts of 50% or more averaged 66%, and 61% of those samples exceeded.
 
 There are two main reasons:
 
-- **Pollution levels off sooner than the model does.** The share of samples that exceed stops climbing at around 30 mm in a day. An earlier version of the model assumed that every extra millimetre had the same effect, and its forecasts for the wettest days averaged 56%. Letting the effect of rain level off brought that down to 41%, but the model still climbs a little too far.
-- **Very wet samples are rare.** A typical site has about 250 samples, and only three of them followed a day with 20 mm or more. A few unusual results can make a site look more sensitive to rain than it is. On the samples it was fitted to, the model's forecasts of 50% or more do come true about as often as they should.
+- **Pollution levels off sooner than the model does.** The share of samples that exceed stops climbing at around 30 mm in a day, but the model keeps climbing. If every extra millimetre had the same effect, its forecasts for the wettest days would average 61%. Letting the effect of rain level off brings that down to 48%.
+- **Very wet samples are rare.** A typical site has about 250 samples, and only three of them followed a day with 20 mm or more. A few unusual results can make a site look more or less sensitive to rain than it is.
 
 So keep the first slider to **40 mm or less in the last day**. Fewer than 1 in 1,000 of the samples we tested came after more rain than this. The map shows a warning when you go past it.
 
@@ -461,8 +466,12 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     });
 
   function start(DATA) {
-    const THR = DATA.threshold, LOGTHR = Math.log(THR);
-    document.getElementById('thr').textContent = THR;
+    // Each bacterium's fits and cut; a site has no entFits where enterococci are
+    // almost never detected.
+    const BACTERIA = [
+      { name: 'E. coli', fits: 'fits', cut: DATA.threshold },
+      { name: 'enterococci', fits: 'entFits', cut: DATA.entThreshold },
+    ];
     document.getElementById('genNote').textContent = ' Model fit ' + DATA.generated + '.';
 
     // --- maths ---
@@ -479,14 +488,18 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     function rainOver(days, rain, earlier) { return rain + earlier * Math.min(days - 1, 2) / 2; }
     // Rain's effect levels off: each further mm counts for less than the one before.
     function rainEffect(mm) { return DATA.rainScale * Math.log1p(mm / DATA.rainScale); }
-    // Each site has one fit per rain window; the forecast is their mean probability.
-    function pAt(s, rain, earlier, si, co) {
+    // A bacterium has one fit per rain window; its forecast is their mean probability.
+    function pOne(s, b, rain, earlier, si, co) {
       let sum = 0;
-      s.fits.forEach((f, k) => {
+      s[b.fits].forEach((f, k) => {
         const m = f.beta[0] + f.beta[1] * rainEffect(rainOver(DATA.windows[k], rain, earlier)) + f.beta[2] * si + f.beta[3] * co;
-        sum += ncdf((m - LOGTHR) / f.sigma);
+        sum += ncdf((m - Math.log(b.cut)) / f.sigma);
       });
-      return sum / s.fits.length;
+      return sum / s[b.fits].length;
+    }
+    // The two rise together, so the chance that either exceeds is the higher of them.
+    function pAt(s, rain, earlier, si, co) {
+      return Math.max(...BACTERIA.filter(b => s[b.fits]).map(b => pOne(s, b, rain, earlier, si, co)));
     }
     // Mean seasonal terms over the bathing season (doy 121–273). The season
     // contribution is measured against this — a typical bathing-season day — rather
@@ -532,8 +545,8 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     function earlier() { return parseFloat(document.getElementById('earlier').value); }
     function season() { return parseInt(document.getElementById('season').value, 10); }
 
-    // Beyond this much rain in the last day (mm) the backtest still clearly
-    // over-predicts and few samples exist: see cmd/calibration in the project's
+    // Beyond this much rain in the last day (mm) the backtest over-predicts and few
+    // samples exist: see cmd/calibration in the project's
     // repository.
     const MAX_DAY = 40;
 
@@ -625,8 +638,9 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       let ticks = '';
       for (const sm of (s.samples || [])) {
         const x = X(Math.min(sm.rain, maxRain));
-        if (sm.state === 1) ticks += `<path d="M${x.toFixed(1)} ${T+4} l4 8 l-8 0 z" fill="${C_MAG}" opacity="0.85"/>`;
-        else ticks += `<path d="M${x.toFixed(1)} ${H-B-4} l4 -8 l-8 0 z" fill="${C_BLUE}" opacity="${sm.state===-1?0.35:0.7}"/>`;
+        const exceeded = sm.state === 1 || sm.entState === 1, unsure = sm.state === -1 || sm.entState === -1;
+        if (exceeded) ticks += `<path d="M${x.toFixed(1)} ${T+4} l4 8 l-8 0 z" fill="${C_MAG}" opacity="0.85"/>`;
+        else ticks += `<path d="M${x.toFixed(1)} ${H-B-4} l4 -8 l-8 0 z" fill="${C_BLUE}" opacity="${unsure ? 0.35 : 0.7}"/>`;
       }
       // current rain marker
       const cx = X(Math.min(rNow, maxRain)), cy = Y(pExceed(s, rNow, e, d));
@@ -643,9 +657,11 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       const el = document.getElementById('sP');
       el.textContent = (100 * p).toFixed(1) + '%';
       el.style.color = colour(p);
+      document.getElementById('sParts').textContent = BACTERIA.map(b => `${b.name} over ${b.cut}: ` +
+        (s[b.fits] ? (100 * pOne(s, b, rain(), earlier(), ...seasonTerms(season()))).toFixed(1) + '%' : 'rarely detected here')).join(' · ');
       document.getElementById('caution').textContent = rain() > MAX_DAY
         ? 'This is more rain than the model can be trusted with, so the true chance is probably lower.'
-        : p >= 0.5 ? 'Read this as high risk, not exact odds: in testing, forecasts of 50% or more came true 50% of the time.' : '';
+        : p >= 0.5 ? 'Read this as high risk, not exact odds: in testing, forecasts of 50% or more came true 61% of the time.' : '';
       drawAttrib(); drawCurve();
     }
 
