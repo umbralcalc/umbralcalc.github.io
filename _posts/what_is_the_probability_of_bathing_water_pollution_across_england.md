@@ -34,6 +34,7 @@ This is how much rain falls through the year at the gauges nearest to the bathin
     .rain-months button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
     .rain-months svg { display: block; width: 100%; touch-action: pan-y; }
     .rain-months svg text { font: 12px 'Open Sans', sans-serif; fill: #666; }
+    .rain-months svg:focus:not(:focus-visible) { outline: none; }
     .rain-months button:focus-visible, .rain-months svg:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .rain-months .tip { position: absolute; visibility: hidden; pointer-events: none; width: 168px; background: #fff; border: 1px solid var(--line); padding: .5rem .75rem; font-size: .8rem; line-height: 1.6; color: #555; }
     .rain-months .tip div { display: flex; justify-content: space-between; }
@@ -163,6 +164,7 @@ Some bathing waters respond to rain much more strongly than others, and for long
     .rain-lag button { font: 600 .85rem 'Open Sans', sans-serif; color: var(--slate); background: #fff; border: 1px solid var(--line); border-radius: 0; padding: .4rem .8rem; cursor: pointer; }
     .rain-lag button:hover { border-color: var(--blue); }
     .rain-lag button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .rain-lag svg:focus:not(:focus-visible) { outline: none; }
     .rain-lag :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
     .rain-lag .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
     .rain-lag svg { display: block; width: 100%; }
