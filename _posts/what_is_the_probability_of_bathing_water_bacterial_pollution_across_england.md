@@ -359,6 +359,12 @@ Some bathing waters respond to rain much more strongly than others, and for long
     .bathing-water .attrib .track { background: #eef1f5; height: 16px; position: relative; overflow: hidden; }
     .bathing-water .attrib .fill { position: absolute; top: 0; height: 100%; }
     .bathing-water .attrib .pct { text-align: right; font-variant-numeric: tabular-nums; color: #555; }
+
+    /* Chance of a count above each level */
+    .bathing-water table.levels { width: 100%; margin: 1rem 0 .25rem; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .bathing-water .levels th, .bathing-water .levels td { padding: .35rem .25rem; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: right; color: #555; }
+    .bathing-water .levels th { font-weight: 600; color: var(--slate); }
+    .bathing-water .levels th:first-child { text-align: left; }
 </style>
 <div class="bathing-water">
     <div class="controls">
@@ -418,6 +424,9 @@ Some bathing waters respond to rain much more strongly than others, and for long
       <div class="muted" id="caution"></div>
 
       <div class="attrib" id="attrib"></div>
+
+      <table class="levels" id="levels" aria-describedby="levelsNote"></table>
+      <div class="muted" id="levelsNote" style="margin-bottom:1rem">Chance of a count above each level, per 100 ml. The lab cannot usually measure counts below 10. The chances for the highest levels tend to run a little high.</div>
 
       <svg id="curve" viewBox="0 0 600 200" role="img" aria-label="Exceedance probability versus rainfall"></svg>
       <div class="muted">
@@ -718,6 +727,17 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       document.getElementById('attrib').innerHTML = html;
     }
 
+    // The same forecasts read at other counts than the cuts.
+    function drawLevels() {
+      const s = selected, c = chosen(s);
+      const pct = p => p < 0.001 ? '&lt;0.1%' : (100 * p).toFixed(1) + '%';
+      document.getElementById('levels').innerHTML =
+        `<thead><tr><th scope="col">Count</th>${DATA.levels.map(l => `<th scope="col">over ${l.toLocaleString('en-GB')}</th>`).join('')}</tr></thead><tbody>`
+        + BACTERIA.map(b => `<tr><th scope="row">${b.name}</th>` + (s[b.fits]
+          ? DATA.levels.map(l => `<td>${pct(pOne(s, { ...b, cut: l }, c))}</td>`).join('')
+          : `<td colspan="${DATA.levels.length}">rarely detected here</td>`) + '</tr>').join('') + '</tbody>';
+    }
+
     function drawCurve() {
       const s = selected, c = chosen(s), rNow = c.rain, pRainy = x => pAt(s, { ...c, rain: x });
       const svg = document.getElementById('curve');
@@ -771,7 +791,7 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       document.getElementById('caution').textContent = rain() > MAX_DAY
         ? 'This is more rain than the model can be trusted with, so the true chance is probably lower.'
         : p >= 0.5 ? 'Read this as high risk, not exact odds: in testing, forecasts of 50% or more came true 62% of the time.' : '';
-      drawAttrib(); drawCurve();
+      drawAttrib(); drawLevels(); drawCurve();
     }
 
     function drawAll() { drawLimits(); drawMap(); drawPanel(); }

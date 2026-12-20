@@ -8,6 +8,12 @@
   3
  ],
  "rainScale": 20,
+ "levels": [
+  10,
+  100,
+  500,
+  1000
+ ],
  "covariates": [
   "levelledRain",
   "seasonSin",
