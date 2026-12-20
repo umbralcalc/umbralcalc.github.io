@@ -1,6 +1,6 @@
 ---
 title: What is the probability of bathing water bacterial pollution across England?
-abstract: We use public sector information from the Environment Agency to estimate the probability of bathing water bacterial pollution across England.
+abstract: We use public sector information from the Environment Agency (EA) to estimate the probability of bathing water bacterial pollution across England. A simulation model is built to estimate these probabilities by connecting them to the key drivers of pollution. We then review the public bathing advice published by the EA and demonstrate how much the risk of bathing in polluted water is reduced by following this advice.
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/bathing-water-forecaster-code.svg
 cites:
@@ -12,6 +12,60 @@ nocite: |
 
 # What is the probability of bathing water bacterial pollution across England?
 <div style="height:0.75em;"></div>
+## What are the risks to bathers?
+
+- Study E coli and enterococci-based infections - use Surfers Against Sewage (SAS) self-reporting data to infer health effects loosely - is there any other data to look into?
+- Note that rates cannot be estimated safety from the SAS data because swim rates and reporting rates will have biases and be variable throughout the bathing season / year
+
+## What drivers affect the bacterial pollution of bathing water?
+
+- Rainfall transports faecal matter over land into bathing water
+- Hours of sunlight will provide UV radiation to destroy bacteria on sufficient exposure
+- Ambient temperature and ground hardness will indirectly affect runoff and bacterial survival rates
+- Are all of these the best links? Are there other external factors?
+
+## What is the current advice from the Environment Agency?
+
+The EA does not close beaches. It tells people when it advises against bathing, and leaves the choice to them. [Its guidance](#ref-ea_understanding_data), together with the [advice it publishes with the UK Health Security Agency](#ref-swim_healthy), comes down to five rules:
+
+1. **Swim where the water is tested.** There are 464 designated bathing waters in England, sampled only in the bathing season, from 15 May to 30 September.
+2. **Avoid waters classified as Poor.** Each one is rated Excellent, Good, Sufficient or Poor on its samples from the last four seasons. A Poor rating puts up a sign advising against bathing for the following year. In 2026, [33 waters were rated Poor](#ref-ea_bathing_statistics_2026).
+3. **Stay out on days with a pollution risk warning.** At the waters where it can, the EA forecasts the quality each day from the rain, tide, wind, sunlight and time of year. It warns when the average quality is forecast to be worse than a threshold.
+4. **Stay out during a pollution incident**, such as a sewage or oil spill.
+5. **Be wary after heavy rain**, which washes bacteria off the land and out of sewers. These pages do not say how much rain, or how long to wait.
+
+The season itself acts as a rule about rain. It leaves out the wettest months, October to January, as the chart of rainfall by month shows below. It is not the driest part of the year, though: that is spring. And because the EA does not sample out of season, we cannot say how much more polluted the water is then.
+
+### How good are the daily warnings?
+
+The third rule is the only one that gives a forecast for the day, so it matters most to someone deciding whether to swim today. We checked it against every sample taken from 2021 to 2026 at the 196 bathing waters the EA forecasts, counting only warnings issued before the sample was taken. Out of 18,479 samples, 1,203 were over our cut-offs of 500 _E. coli_ or 200 enterococci per 100 ml:
+
+| | Samples | Over the cut-offs |
+| --- | --- | --- |
+| Warning in place | 1,122 | 34% |
+| No warning | 17,357 | 4.7% |
+| All days | 18,479 | 6.5% |
+
+So a warning is worth heeding: the water was about seven times as likely to be over the cut-offs when one was in place. But having no warning is not an all-clear. **Two in three of the polluted samples (68%) were taken with no warning in place.**
+
+Most warnings were followed by a sample within our cut-offs, but that is partly because the EA warns at a lower level, [63 enterococci per 100 ml](#ref-krupska2024). Judged against that level, 63% of its warnings were right.
+
+### Could our forecast do better?
+
+Not as a warning. The EA publishes its forecast at about 08:40. When we let our model give the same number of warnings, using only the rain known by 07:30, it caught 25% of the polluted samples and the EA caught 32%. The EA's forecast also uses wind and sunlight, which ours leaves out.
+
+Our forecast is still useful in two ways:
+
+- **It covers the waters the EA does not forecast.** At 270 of them, from 2024 to 2026, it caught about half of the polluted samples by warning on 9% of days sampled. Much of that comes from knowing which waters are often polluted.
+- **It adds to the EA's warnings.** Using both gave better probabilities than the EA's warnings and each water's past record alone, improving the score (log-loss) by 4%.
+
+All of this describes days when a sample was taken, and says how polluted the water was, not how likely a swimmer is to fall ill.
+
+## How much do we lower the risk if we follow this advice?
+
+- Apply the rules to the simulation model before and after - measure and show the impact of this policy on the risks
+
+## Extra notes
 
 Each designated bathing water site is sampled roughly weekly in season for two bacteria, _E. coli_ and intestinal enterococci. Choose a day and time, drag the rainfall sliders, and watch the probability that a sample taken then exceeds the threshold for either one move for every site at once on the map.
 
