@@ -335,7 +335,7 @@ Some bathing waters respond to rain much more strongly than others, and for long
     .bathing-water .limits.over b { color: var(--magenta); }
 
     /* Map */
-    .bathing-water .maprow { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .bathing-water .maprow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .bathing-water svg { display: block; width: 100%; height: auto; }
     .bathing-water .legend { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: #555; margin-top: .25rem; }
     .bathing-water .legend .bar { height: 12px; width: 160px; background: linear-gradient(90deg, var(--blue), #9c6fb0, var(--magenta)); }
@@ -343,6 +343,9 @@ Some bathing waters respond to rain much more strongly than others, and for long
     .bathing-water .dot { cursor: pointer; transition: stroke-width .1s; }
     .bathing-water .dot:hover { stroke: var(--ink); stroke-width: 1.5; }
     .bathing-water .dot.sel { stroke: var(--ink); stroke-width: 2; }
+
+    .bathing-water .measure label { font-weight: 600; color: var(--slate); font-size: .95rem; }
+    .bathing-water .measure select { font: 600 .95rem 'Open Sans', sans-serif; color: var(--blue); background: #fff; border: 1px solid var(--line); border-radius: 0; padding: .3rem .4rem; max-width: 100%; }
 
     /* Site panel */
     .bathing-water .panel { border: 1px solid var(--line); padding: 1.25rem 1.5rem; margin-top: 1rem; }
@@ -392,9 +395,10 @@ Some bathing waters respond to rain much more strongly than others, and for long
     </div>
 
     <div class="maprow">
+      <div class="measure"><label for="measure">Show the chance of</label> <select id="measure"></select></div>
       <svg id="map" viewBox="0 0 600 620" role="img" aria-label="Map of bathing waters coloured by exceedance probability"></svg>
       <div class="legend">
-        <span>lower risk</span><span class="bar"></span><span>higher risk</span>
+        <span>0%</span><span class="bar"></span><span id="scaleTop"></span>
         <span style="margin-left:auto" id="mapNote" class="muted"></span>
       </div>
     </div>
@@ -424,6 +428,7 @@ Some bathing waters respond to rain much more strongly than others, and for long
       <div class="muted" id="caution"></div>
 
       <div class="attrib" id="attrib"></div>
+      <div class="muted"><span style="color:var(--blue)">Blue</span> raises the chance, <span style="color:var(--magenta)">magenta</span> lowers it.</div>
 
       <table class="levels" id="levels" aria-describedby="levelsNote"></table>
       <div class="muted" id="levelsNote" style="margin-bottom:1rem">Chance of a count above each level, per 100 ml. The lab cannot usually measure counts below 10. The chances for the highest levels tend to run a little high.</div>
@@ -611,8 +616,8 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     function hex(c) { return c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
     const C_BLUE = '#3c78d8', C_MAG = '#b0447a';
     const BLUE = [60, 120, 216], MID = [156, 111, 176], MAG = [176, 68, 122];
-    function colour(p) {
-      let t = Math.min(1, p / 0.25); // saturate at 25%
+    function colour(p, top = 0.25) {
+      let t = Math.min(1, p / top); // saturate at the top of the scale
       let c = t < 0.5 ? [lerp(BLUE[0], MID[0], t*2), lerp(BLUE[1], MID[1], t*2), lerp(BLUE[2], MID[2], t*2)]
                       : [lerp(MID[0], MAG[0], (t-0.5)*2), lerp(MID[1], MAG[1], (t-0.5)*2), lerp(MID[2], MAG[2], (t-0.5)*2)];
       return '#' + hex(c);
@@ -678,13 +683,30 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       el.innerHTML = html;
     }
 
+    // What the map can show: the chance that either bacterium passes its cut, or that
+    // one of them passes a given count. Low counts are passed far more often, so each
+    // has its own colour scale, up to the chance in `top`.
+    const scaleTop = count => count <= 10 ? 1 : count <= 100 ? 0.5 : 0.25;
+    const MEASURES = [
+      { label: `either over its cut-off (E. coli ${DATA.threshold}, enterococci ${DATA.entThreshold})`, top: 0.25, usable: () => true, p: pAt },
+      ...BACTERIA.flatMap(b => DATA.levels.map(l => ({
+        label: `${b.name} over ${l.toLocaleString('en-GB')}`, top: scaleTop(l), usable: s => s[b.fits], p: (s, c) => pOne(s, { ...b, cut: l }, c),
+      }))),
+    ];
+    const measureEl = document.getElementById('measure');
+    measureEl.innerHTML = MEASURES.map((m, i) => `<option value="${i}">${m.label}</option>`).join('');
+    measureEl.value = 0; // browsers may restore an earlier choice on reload
+    measureEl.addEventListener('change', drawMap);
+
     function drawMap() {
+      const measure = MEASURES[measureEl.value];
+      document.getElementById('scaleTop').textContent = measure.top < 1 ? `${100 * measure.top}% or more` : '100%';
       let html = `<path d="${outlinePath}" fill="#edf0f4" stroke="#cfd6df" stroke-width="0.8" stroke-linejoin="round"/>`;
       // ordered so higher-risk dots draw on top
-      const ordered = sites.map(s => ({ s, p: pAt(s, chosen(s)) })).sort((a, b) => a.p - b.p);
+      const ordered = sites.filter(measure.usable).map(s => ({ s, p: measure.p(s, chosen(s)) })).sort((a, b) => a.p - b.p);
       for (const { s, p } of ordered) {
         const sel = s.point === selected.point ? ' sel' : '';
-        html += `<circle class="dot${sel}" data-pt="${s.point}" cx="${px(s).toFixed(1)}" cy="${py(s).toFixed(1)}" r="${s.point===selected.point?6:4.5}" fill="${colour(p)}" stroke="#fff" stroke-width="0.8"><title>${s.name}: ${(100*p).toFixed(1)}%</title></circle>`;
+        html += `<circle class="dot${sel}" data-pt="${s.point}" cx="${px(s).toFixed(1)}" cy="${py(s).toFixed(1)}" r="${s.point===selected.point?6:4.5}" fill="${colour(p, measure.top)}" stroke="#fff" stroke-width="0.8"><title>${s.name}: ${(100*p).toFixed(1)}%</title></circle>`;
       }
       mapSvg.innerHTML = html;
       mapSvg.querySelectorAll('.dot').forEach(el => el.addEventListener('click', () => {
@@ -693,7 +715,7 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       }));
       const hi = ordered[ordered.length - 1];
       document.getElementById('mapNote').textContent =
-        `${sites.length} sites · highest now: ${hi.s.name} (${(100*hi.p).toFixed(0)}%)`;
+        `${ordered.length} sites · highest now: ${hi.s.name} (${(100*hi.p).toFixed(0)}%)`;
     }
 
     function drawAttrib() {
@@ -703,11 +725,11 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       const pSeason = pAt(s, { ...c, range: 0, level: 0 });                 // + this day's season
       const pFull = pAt(s, c);                                              // + the tide
       const rows = [
-        { name: 'baseline', v: pBase, css: 'var(--slate)' },
-        { name: 'rain', v: pRain - pBase, css: 'var(--blue)' },
-        { name: 'season', v: pSeason - pRain, css: 'var(--magenta)' },
+        { name: 'baseline', v: pBase },
+        { name: 'rain', v: pRain - pBase },
+        { name: 'season', v: pSeason - pRain },
       ];
-      if (s.tide) rows.push({ name: 'tide', v: pFull - pSeason, css: '#3f8f8a' });
+      if (s.tide) rows.push({ name: 'tide', v: pFull - pSeason });
       // The waterfall runs 0 → pBase → pRain → pSeason → pFull; a negative push makes an
       // earlier step exceed pFull, so the bars must be scaled by the furthest reach,
       // not the final value, or they overflow the track and the page.
@@ -720,7 +742,7 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
         const left = clamp(leftRaw);
         const width = clamp(Math.min(Math.abs(row.v) / scale * 100, 100 - left));
         html += `<div class="row"><span class="name">${row.name}</span>`
-             + `<span class="track"><span class="fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;background:${row.css}"></span></span>`
+             + `<span class="track"><span class="fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;background:var(--${row.v >= 0 ? 'blue' : 'magenta'})"></span></span>`
              + `<span class="pct">${row.v >= 0 ? '+' : '−'}${(100*Math.abs(row.v)).toFixed(1)}%</span></div>`;
         acc += row.v;
       }
