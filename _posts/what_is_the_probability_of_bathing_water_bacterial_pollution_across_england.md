@@ -1,6 +1,6 @@
 ---
-title: What is the probability of bathing water pollution across England?
-abstract: We use public sector information from the Environment Agency to estimate the probability of bathing water pollution across England.
+title: What is the probability of bathing water bacterial pollution across England?
+abstract: We use public sector information from the Environment Agency to estimate the probability of bathing water bacterial pollution across England.
 images:
   - https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/bathing-water-forecaster-code.svg
 cites:
@@ -10,14 +10,14 @@ nocite: |
   @ackerman2003, @crowther2001, @efron1975, @eu2006bwd, @gneiting2007calibration, @gneiting2007scoring, @gordon1993, @helsel2012, @kay2004, @lundberg2017, @searcy2023, @tobin1958, @uhlenbeck1930
 ---
 
-# What is the probability of bathing water pollution across England?
+# What is the probability of bathing water bacterial pollution across England?
 <div style="height:0.75em;"></div>
 
-Each designated bathing water site is sampled roughly weekly in season for two bacteria, _E. coli_ and intestinal enterococci. Drag the rainfall and season sliders and watch the probability that the next sample exceeds the threshold for either one move for every site at once on the map.
+Each designated bathing water site is sampled roughly weekly in season for two bacteria, _E. coli_ and intestinal enterococci. Choose a day and time, drag the rainfall sliders, and watch the probability that a sample taken then exceeds the threshold for either one move for every site at once on the map.
 
 Each bacterium has its own forecast, the average of three small simulations fitted to the site's weekly lab history. They differ only in how much recent rain they use: the last one, two or three days. The map shows the higher of the two forecasts.
 
-Each simulation treats the latent bacteria concentration as a censored distribution whose level rises with recent rainfall and shifts through the season, then reads the chance of exceeding the threshold off the simulated distribution.
+Each simulation treats the latent bacteria concentration as a censored distribution whose level rises with recent rainfall and shifts through the season and, on the coast, with the tide, then reads the chance of exceeding the threshold off the simulated distribution.
 
 <center><img src="https://pub-afdb1348ec964ca5b530aa758c0bdc56.r2.dev/assets/umbralcalculations/bathing-water-forecaster-code.svg" width="700" alt="The bathing-water forecaster simulation model, as code" /></center>
 
@@ -327,7 +327,10 @@ Some bathing waters respond to rain much more strongly than others, and for long
     .bathing-water .control .val { color: var(--blue); font-weight: 600; }
     .bathing-water input[type=range] { width: 100%; accent-color: var(--blue); }
 
-    .bathing-water .limits { font-size: .9rem; line-height: 1.5; color: #777; border-left: 3px solid var(--line); padding-left: .75rem; align-self: center; }
+    .bathing-water input[type=date], .bathing-water input[type=time] { font: 600 .95rem 'Open Sans', sans-serif; color: var(--blue); background: #fff; border: 1px solid var(--line); border-radius: 0; padding: .2rem .4rem; margin-left: .35rem; }
+    @media (max-width: 640px) { .bathing-water .controls { grid-template-columns: minmax(0, 1fr); } }
+
+    .bathing-water .limits { grid-column: 1 / -1; font-size: .9rem; line-height: 1.5; color: #777; border-left: 3px solid var(--line); padding-left: .75rem; }
     .bathing-water .limits.over { color: var(--ink); border-left-color: var(--magenta); }
     .bathing-water .limits.over b { color: var(--magenta); }
 
@@ -370,9 +373,14 @@ Some bathing waters respond to rain much more strongly than others, and for long
         <div class="muted">Total, split evenly over the two days</div>
       </div>
       <div class="control">
-        <label>Time of season <span class="val" id="seasonVal">mid-July</span></label>
-        <input type="range" id="season" min="121" max="273" step="1" value="196" />
-        <div class="muted">May → September bathing season</div>
+        <label for="date">Day <input type="date" id="date" /></label>
+        <input type="range" id="day" min="0" max="152" step="1" aria-label="Day of the bathing season" />
+        <div class="muted" id="dateNote" role="status"></div>
+      </div>
+      <div class="control">
+        <label for="time">Time <input type="time" id="time" min="08:00" max="18:00" /></label>
+        <input type="range" id="minutes" min="480" max="1080" step="15" value="720" aria-label="Time of day" />
+        <div class="muted" id="timeNote" role="status"></div>
       </div>
       <div class="control limits" id="limits" role="status"></div>
     </div>
@@ -391,7 +399,7 @@ Some bathing waters respond to rain much more strongly than others, and for long
 
 ```{=html}
 <div class="bathing-water">
-    <p class="muted" style="margin-bottom:.5rem">Click any point on the map. The forecast below decomposes exactly into a baseline level plus the push from recent rain and from season.</p>
+    <p class="muted" style="margin-bottom:.5rem">Click any point on the map. The forecast below decomposes exactly into a baseline level plus the pushes from recent rain, the season and, on the coast, the tide.</p>
 
     <div class="panel" id="panel">
       <div class="head">
@@ -406,13 +414,14 @@ Some bathing waters respond to rain much more strongly than others, and for long
       </div>
 
       <div class="muted" id="sParts"></div>
+      <div class="muted" id="sTide"></div>
       <div class="muted" id="caution"></div>
 
       <div class="attrib" id="attrib"></div>
 
       <svg id="curve" viewBox="0 0 600 200" role="img" aria-label="Exceedance probability versus rainfall"></svg>
       <div class="muted">
-        Curve: P(exceed) vs rain in the last day, at the chosen earlier rain and season.
+        Curve: P(exceed) vs rain in the last day, at the chosen earlier rain, day and time.
         Ticks are this site's recent resolved samples, placed by their last day of rain —
         <span style="color:var(--magenta)">▲ either exceeded</span>,
         <span style="color:var(--blue)">▼ both within limits</span>.
@@ -423,7 +432,11 @@ Some bathing waters respond to rain much more strongly than others, and for long
 <br>
 ```
 
-The model is a censored log-normal on each lab count, driven by recent rainfall and a seasonal term. The effect of rain levels off, so each extra millimetre counts for less than the one before. How long rain keeps affecting a site is uncertain, so each bacterium's forecast averages three versions of the model, which use the rain over the last one, two and three days.
+The model is a censored log-normal on each lab count, driven by recent rainfall, a seasonal term and, on the coast, the tide. The effect of rain levels off, so each extra millimetre counts for less than the one before. How long rain keeps affecting a site is uncertain, so each bacterium's forecast averages three versions of the model, which use the rain over the last one, two and three days.
+
+The tide comes in twice. Counts tend to be higher around spring tides, when the sea rises and falls furthest, and a little higher near high water, though at some beaches it is the other way round. The tide follows the moon and sun, so it can be worked out for any day and time you choose. The rain cannot: set the sliders to what has fallen, or to what is forecast. On coastal samples from 2021 to 2026, adding the season and the tide to the rain improved the forecast's score (log-loss) by 5.5%.
+
+The tide times shown are estimates for a stretch of coast. They are good enough for this forecast, but **not for planning safe access to a beach**. Use published tide tables for that.
 
 A sample exceeds if it has more than 500 _E. coli_ or more than 200 enterococci per 100 ml. These are working cut-offs, not legal limits for a single sample. The chance that either exceeds is taken as the higher of the two forecasts, because the two bacteria tend to rise together: in testing, this beat treating them as even partly independent. Exceedances are _rare_ (about 5% of samples) and the truth is observed only weekly.
 
@@ -433,23 +446,23 @@ Tested on samples it had not seen, the forecast is right on average: it gave a 5
 
 | Rain in the last day | Average forecast | Actually exceeded |
 | -------------------- | ---------------- | ----------------- |
-| Under 20 mm          | 5%               | 5%                |
-| 20 to 30 mm          | 23%              | 27%               |
-| 30 to 40 mm          | 34%              | 39%               |
-| 40 mm or more        | 48%              | 40%               |
+| Under 20 mm          | 4.3%             | 4.5%              |
+| 20 to 30 mm          | 22%              | 26%               |
+| 30 to 40 mm          | 32%              | 38%               |
+| 40 mm or more        | 48%              | 41%               |
 
-It runs a little low between 20 and 40 mm, then too high beyond that. Read the highest probabilities as "high risk" rather than as exact odds: forecasts of 50% or more averaged 66%, and 61% of those samples exceeded.
+It runs a little low between 20 and 40 mm, then too high beyond that. Read the highest probabilities as "high risk" rather than as exact odds: forecasts of 50% or more averaged 65.5%, and 62.5% of those samples exceeded.
 
 There are two main reasons:
 
-- **Pollution levels off sooner than the model does.** The share of samples that exceed stops climbing at around 30 mm in a day, but the model keeps climbing. If every extra millimetre had the same effect, its forecasts for the wettest days would average 61%. Letting the effect of rain level off brings that down to 48%.
+- **Pollution levels off sooner than the model does.** The share of samples that exceed barely climbs beyond around 30 mm in a day, but the model keeps climbing. If every extra millimetre had the same effect, its forecasts for the wettest days would average 61%. Letting the effect of rain level off brings that down to 48%.
 - **Very wet samples are rare.** A typical site has about 250 samples, and only three of them followed a day with 20 mm or more. A few unusual results can make a site look more or less sensitive to rain than it is.
 
 So keep the first slider to **40 mm or less in the last day**. Fewer than 1 in 1,000 of the samples we tested came after more rain than this. The map shows a warning when you go past it.
 
 The link to this project can be found [here](#ref-bathing_water_forecaster).
 
-**Data and license:** Contains public sector information from the Environment Agency ([Bathing Water Quality and Hydrology APIs](#ref-ea_open_data)) licensed under the [Open Government Licence v3.0](#ref-ogl3). Not affiliated with or endorsed by the Environment Agency, and not an official source of advice on bathing-water safety; for that, consult the EA's [Swimfo](#ref-ea_swimfo) service.
+**Data and license:** Contains public sector information from the Environment Agency ([Bathing Water Quality and Hydrology APIs](#ref-ea_open_data)) licensed under the [Open Government Licence v3.0](#ref-ogl3). The tide is calculated from constants fitted to sea levels from [Open-Meteo](#ref-open_meteo_marine), licensed under [CC BY 4.0](#ref-cc_by_4). Not affiliated with or endorsed by the Environment Agency, and not an official source of advice on bathing-water safety; for that, consult the EA's [Swimfo](#ref-ea_swimfo) service.
 
 ```{=html}
 <p><span id="genNote"></span></p>
@@ -488,25 +501,101 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     function rainOver(days, rain, earlier) { return rain + earlier * Math.min(days - 1, 2) / 2; }
     // Rain's effect levels off: each further mm counts for less than the one before.
     function rainEffect(mm) { return DATA.rainScale * Math.log1p(mm / DATA.rainScale); }
+
+    // --- tide: the same calculation as internal/tide in the project's repository ---
+    // Each harmonic's speed, as multiples of the hour angle of the mean sun and the mean
+    // longitudes of the moon, sun, lunar perigee and solar perigee, with its 18.6-year
+    // modulation (amplitude factor, phase in degrees) for the longitude n of the moon's node.
+    const steady = () => [1, 0];
+    const m2 = n => [1 - 0.037 * Math.cos(n), -2.1 * Math.sin(n)];
+    const power = k => n => { const [f, u] = m2(n); return [f ** k, k * u]; };
+    const o1 = n => [1.009 + 0.187 * Math.cos(n) - 0.015 * Math.cos(2 * n), 10.8 * Math.sin(n) - 1.3 * Math.sin(2 * n)];
+    const k1 = n => [1.006 + 0.115 * Math.cos(n) - 0.009 * Math.cos(2 * n), -8.9 * Math.sin(n) + 0.7 * Math.sin(2 * n)];
+    const k2 = n => [1.024 + 0.286 * Math.cos(n) + 0.008 * Math.cos(2 * n), -17.7 * Math.sin(n) + 0.7 * Math.sin(2 * n)];
+    const HARMONICS = {
+      M2: [[2, -2, 2, 0, 0], m2], S2: [[2, 0, 0, 0, 0], steady], N2: [[2, -3, 2, 1, 0], m2], K2: [[2, 0, 2, 0, 0], k2],
+      NU2: [[2, -3, 4, -1, 0], m2], MU2: [[2, -4, 4, 0, 0], m2], '2N2': [[2, -4, 2, 2, 0], m2], L2: [[2, -1, 2, -1, 0], m2],
+      T2: [[2, 0, -1, 0, 1], steady], K1: [[1, 0, 1, 0, 0], k1], O1: [[1, -2, 1, 0, 0], o1], P1: [[1, 0, -1, 0, 0], steady],
+      Q1: [[1, -3, 1, 1, 0], o1], M4: [[4, -4, 4, 0, 0], power(2)], MS4: [[4, -2, 2, 0, 0], m2], MN4: [[4, -5, 4, 1, 0], power(2)],
+      M6: [[6, -6, 6, 0, 0], power(3)], '2MS6': [[6, -4, 4, 0, 0], power(2)], S4: [[4, 0, 0, 0, 0], steady],
+    };
+    const MINUTE = 60000, EPOCH = Date.UTC(2000, 0, 1, 12);
+    // The harmonic basis at a time (ms since 1970, UTC); sea level is its dot product
+    // with a place's constants.
+    function tideBasis(ms) {
+      const days = (ms - EPOCH) / 86400000, c = days / 36525, hours = (days + 0.5 - Math.floor(days + 0.5)) * 24;
+      const args = [15 * hours + 180, 218.3164477 + 481267.88123421 * c, 280.46646 + 36000.76983 * c,
+                    83.3532465 + 4069.0137287 * c, 282.93735 + 1.71946 * c];
+      const node = (125.04452 - 1934.136261 * c) * Math.PI / 180, row = [1];
+      for (const name of DATA.constituents) {
+        const [speed, nodal] = HARMONICS[name], [f, u] = nodal(node);
+        const v = ((speed.reduce((sum, m, i) => sum + m * args[i], u)) % 360) * Math.PI / 180;
+        row.push(f * Math.cos(v), f * Math.sin(v));
+      }
+      return row;
+    }
+    const seaLevel = (basis, place) => basis.reduce((z, x, i) => z + x * place.constants[i], 0);
+    // At every place around one time: the tidal range against what is usual there, in
+    // standard deviations, and how high the tide stands, from -1 (low water) to 1 (high).
+    let tides = { ms: NaN, at: {} };
+    function tideAt(s, ms) {
+      if (!s.tide) return { range: 0, level: 0 };
+      if (tides.ms !== ms) {
+        const bases = Array.from({ length: 39 }, (_, i) => tideBasis(ms + (i - 19) * 20 * MINUTE));
+        tides = { ms, at: {} };
+        for (const [key, place] of Object.entries(DATA.tides)) {
+          const z = bases.map(b => seaLevel(b, place)), lo = Math.min(...z), hi = Math.max(...z);
+          tides.at[key] = { range: (hi - lo - place.rangeMean) / place.rangeSD, level: 2 * (z[19] - lo) / (hi - lo) - 1 };
+        }
+      }
+      return tides.at[s.tide];
+    }
+    // The tide in words: which way it is going, and the nearest high and low water.
+    function describeTide(s, ms) {
+      const place = DATA.tides[s.tide], STEP = 5, N = 96; // eight hours either side
+      const z = Array.from({ length: 2 * N + 1 }, (_, i) => seaLevel(tideBasis(ms + (i - N) * STEP * MINUTE), place));
+      const mid = (Math.min(...z) + Math.max(...z)) / 2;
+      const nearest = sign => {
+        let best = null;
+        for (let i = 1; i < 2 * N; i++) {
+          const turn = sign * (z[i] - z[i - 1]) > 0 && sign * (z[i] - z[i + 1]) >= 0 && sign * (z[i] - mid) > 0;
+          if (turn && (best === null || Math.abs(i - N) < Math.abs(best - N))) best = i;
+        }
+        return best === null ? '' : clock(Math.round((minutes() + (best - N) * STEP) / 10) * 10);
+      };
+      const high = nearest(1), low = nearest(-1);
+      // The size of the day's tides, judged at midday so that it holds all day.
+      const noon = ms + (720 - minutes()) * MINUTE;
+      const around = Array.from({ length: 39 }, (_, i) => seaLevel(tideBasis(noon + (i - 19) * 20 * MINUTE), place));
+      const range = (Math.max(...around) - Math.min(...around) - place.rangeMean) / place.rangeSD;
+      return `Tide ${z[N + 1] > z[N - 1] ? 'rising' : 'falling'}`
+        + (high && `, high water about ${high}`) + (low && `, low water about ${low}`)
+        + (range > 0.75 ? ', bigger tides than usual (springs)' : range < -0.75 ? ', smaller tides than usual (neaps)' : '') + '.';
+    }
+
     // A bacterium has one fit per rain window; its forecast is their mean probability.
-    function pOne(s, b, rain, earlier, si, co) {
+    // Conditions c are the rain, the seasonal terms si and co, and the tide.
+    function pOne(s, b, c) {
       let sum = 0;
       s[b.fits].forEach((f, k) => {
-        const m = f.beta[0] + f.beta[1] * rainEffect(rainOver(DATA.windows[k], rain, earlier)) + f.beta[2] * si + f.beta[3] * co;
+        const x = [1, rainEffect(rainOver(DATA.windows[k], c.rain, c.earlier)), c.si, c.co, c.range, c.level];
+        const m = f.beta.reduce((t, beta, i) => t + beta * x[i], 0);
         sum += ncdf((m - Math.log(b.cut)) / f.sigma);
       });
       return sum / s[b.fits].length;
     }
     // The two rise together, so the chance that either exceeds is the higher of them.
-    function pAt(s, rain, earlier, si, co) {
-      return Math.max(...BACTERIA.filter(b => s[b.fits]).map(b => pOne(s, b, rain, earlier, si, co)));
-    }
+    function pAt(s, c) { return Math.max(...BACTERIA.filter(b => s[b.fits]).map(b => pOne(s, b, c))); }
     // Mean seasonal terms over the bathing season (doy 121–273). The season
     // contribution is measured against this — a typical bathing-season day — rather
     // than the annual average the slider never shows, so the bar reads "dirtier /
     // cleaner than a normal summer day" and crosses zero across the range.
     const SEASON0 = (() => { let si = 0, co = 0, n = 0; for (let doy = 121; doy <= 273; doy++) { const [a, b] = seasonTerms(doy); si += a; co += b; n++; } return [si / n, co / n]; })();
-    function pExceed(s, rain, earlier, doy) { return pAt(s, rain, earlier, ...seasonTerms(doy)); }
+    // The conditions chosen with the controls, at one site.
+    function chosen(s) {
+      const [si, co] = seasonTerms(dayOfYear());
+      return { rain: rain(), earlier: earlier(), si, co, ...tideAt(s, instant()) };
+    }
 
     // colour ramp blue -> mid -> magenta, emphasising the low range where most sites live
     function lerp(a, b, t) { return a + (b - a) * t; }
@@ -543,7 +632,26 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
 
     function rain() { return parseFloat(document.getElementById('rain').value); }
     function earlier() { return parseFloat(document.getElementById('earlier').value); }
-    function season() { return parseInt(document.getElementById('season').value, 10); }
+    function minutes() { return parseInt(document.getElementById('minutes').value, 10); }
+
+    // The day is kept as days after 1 May, with the year from the date field.
+    const SEASON_DAYS = 153;
+    const now = new Date();
+    let year = now.getFullYear();
+    let today = Math.round((Date.UTC(year, now.getMonth(), now.getDate()) - Date.UTC(year, 4, 1)) / 86400000);
+    if (today < 0 || today >= SEASON_DAYS) { // out of season, start from the next mid-July
+      if (today >= SEASON_DAYS) year++;
+      today = 75;
+    }
+    document.getElementById('day').value = today;
+    function midnight() { return Date.UTC(year, 4, 1 + parseInt(document.getElementById('day').value, 10)); }
+    function dayOfYear() { return (midnight() - Date.UTC(year, 0, 1)) / 86400000 + 1; }
+    // The controls are in UK time, which all season is summer time, an hour ahead of UTC.
+    function instant() { return midnight() + (minutes() - 60) * MINUTE; }
+    function clock(m) {
+      m = (m + 1440) % 1440;
+      return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    }
 
     // Beyond this much rain in the last day (mm) the backtest over-predicts and few
     // samples exist: see cmd/calibration in the project's
@@ -562,10 +670,9 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     }
 
     function drawMap() {
-      const r = rain(), e = earlier(), d = season();
       let html = `<path d="${outlinePath}" fill="#edf0f4" stroke="#cfd6df" stroke-width="0.8" stroke-linejoin="round"/>`;
       // ordered so higher-risk dots draw on top
-      const ordered = sites.map(s => ({ s, p: pExceed(s, r, e, d) })).sort((a, b) => a.p - b.p);
+      const ordered = sites.map(s => ({ s, p: pAt(s, chosen(s)) })).sort((a, b) => a.p - b.p);
       for (const { s, p } of ordered) {
         const sel = s.point === selected.point ? ' sel' : '';
         html += `<circle class="dot${sel}" data-pt="${s.point}" cx="${px(s).toFixed(1)}" cy="${py(s).toFixed(1)}" r="${s.point===selected.point?6:4.5}" fill="${colour(p)}" stroke="#fff" stroke-width="0.8"><title>${s.name}: ${(100*p).toFixed(1)}%</title></circle>`;
@@ -581,20 +688,21 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     }
 
     function drawAttrib() {
-      const s = selected, r = rain(), e = earlier(), d = season();
-      const pBase = pAt(s, 0, 0, ...SEASON0);   // dry, typical-season day
-      const pRain = pAt(s, r, e, ...SEASON0);   // + rain
-      const pFull = pExceed(s, r, e, d);        // + this day's season
-      const rainPush = pRain - pBase, seasonPush = pFull - pRain;
+      const s = selected, c = chosen(s), usual = { rain: 0, earlier: 0, si: SEASON0[0], co: SEASON0[1], range: 0, level: 0 };
+      const pBase = pAt(s, usual);                                          // dry, typical-season day, mid-tide
+      const pRain = pAt(s, { ...usual, rain: c.rain, earlier: c.earlier }); // + rain
+      const pSeason = pAt(s, { ...c, range: 0, level: 0 });                 // + this day's season
+      const pFull = pAt(s, c);                                              // + the tide
       const rows = [
         { name: 'baseline', v: pBase, css: 'var(--slate)' },
-        { name: 'rain', v: rainPush, css: 'var(--blue)' },
-        { name: 'season', v: seasonPush, css: 'var(--magenta)' },
+        { name: 'rain', v: pRain - pBase, css: 'var(--blue)' },
+        { name: 'season', v: pSeason - pRain, css: 'var(--magenta)' },
       ];
-      // The waterfall runs 0 → pBase → pRain → pFull; a negative season push makes
-      // pBase/pRain exceed pFull, so the bars must be scaled by the furthest reach,
+      if (s.tide) rows.push({ name: 'tide', v: pFull - pSeason, css: '#3f8f8a' });
+      // The waterfall runs 0 → pBase → pRain → pSeason → pFull; a negative push makes an
+      // earlier step exceed pFull, so the bars must be scaled by the furthest reach,
       // not the final value, or they overflow the track and the page.
-      const scale = Math.max(0.02, pBase, pRain, pFull);
+      const scale = Math.max(0.02, pBase, pRain, pSeason, pFull);
       const clamp = x => Math.max(0, Math.min(100, x));
       let html = '';
       let acc = 0;
@@ -611,17 +719,17 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
     }
 
     function drawCurve() {
-      const s = selected, d = season(), rNow = rain(), e = earlier();
+      const s = selected, c = chosen(s), rNow = c.rain, pRainy = x => pAt(s, { ...c, rain: x });
       const svg = document.getElementById('curve');
       const W = 600, H = 200, L = 44, R = 12, T = 12, B = 28;
       const maxRain = 50;
       let pmax = 0.0001;
-      for (let x = 0; x <= maxRain; x += 1) pmax = Math.max(pmax, pExceed(s, x, e, d));
+      for (let x = 0; x <= maxRain; x += 1) pmax = Math.max(pmax, pRainy(x));
       pmax = Math.min(1, pmax * 1.15);
       const X = r => L + r / maxRain * (W - L - R);
       const Y = p => T + (1 - p / pmax) * (H - T - B);
       let path = '';
-      for (let x = 0; x <= maxRain; x += 1) path += (x === 0 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(pExceed(s, x, e, d)).toFixed(1) + ' ';
+      for (let x = 0; x <= maxRain; x += 1) path += (x === 0 ? 'M' : 'L') + X(x).toFixed(1) + ' ' + Y(pRainy(x)).toFixed(1) + ' ';
       // rain beyond the trusted limit
       const xLim = MAX_DAY;
       const shade = `<rect x="${X(xLim).toFixed(1)}" y="${T}" width="${(X(maxRain) - X(xLim)).toFixed(1)}" height="${H-T-B}" fill="#f3f3f3"/>`
@@ -643,14 +751,14 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
         else ticks += `<path d="M${x.toFixed(1)} ${H-B-4} l4 -8 l-8 0 z" fill="${C_BLUE}" opacity="${unsure ? 0.35 : 0.7}"/>`;
       }
       // current rain marker
-      const cx = X(Math.min(rNow, maxRain)), cy = Y(pExceed(s, rNow, e, d));
+      const cx = X(Math.min(rNow, maxRain)), cy = Y(pRainy(rNow));
       const marker = `<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${H-B}" stroke="#bbb" stroke-dasharray="3 3"/>`
                    + `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="${C_MAG}" stroke="#fff" stroke-width="1.5"/>`;
       svg.innerHTML = g + `<path d="${path}" fill="none" stroke="${C_BLUE}" stroke-width="2.5"/>` + ticks + marker;
     }
 
     function drawPanel() {
-      const s = selected, p = pExceed(s, rain(), earlier(), season());
+      const s = selected, c = chosen(s), p = pAt(s, c);
       document.getElementById('sName').textContent = s.name;
       document.getElementById('sMeta').textContent =
         `Site ${s.point} · nearest gauge ${s.gauge} · fitted on ${s.n} samples`;
@@ -658,10 +766,11 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       el.textContent = (100 * p).toFixed(1) + '%';
       el.style.color = colour(p);
       document.getElementById('sParts').textContent = BACTERIA.map(b => `${b.name} over ${b.cut}: ` +
-        (s[b.fits] ? (100 * pOne(s, b, rain(), earlier(), ...seasonTerms(season()))).toFixed(1) + '%' : 'rarely detected here')).join(' · ');
+        (s[b.fits] ? (100 * pOne(s, b, c)).toFixed(1) + '%' : 'rarely detected here')).join(' · ');
+      document.getElementById('sTide').textContent = s.tide ? describeTide(s, instant()) : 'No tide here.';
       document.getElementById('caution').textContent = rain() > MAX_DAY
         ? 'This is more rain than the model can be trusted with, so the true chance is probably lower.'
-        : p >= 0.5 ? 'Read this as high risk, not exact odds: in testing, forecasts of 50% or more came true 61% of the time.' : '';
+        : p >= 0.5 ? 'Read this as high risk, not exact odds: in testing, forecasts of 50% or more came true 62% of the time.' : '';
       drawAttrib(); drawCurve();
     }
 
@@ -671,12 +780,43 @@ The link to this project can be found [here](#ref-bathing_water_forecaster).
       document.getElementById(id + 'Val').textContent = parseFloat(e.target.value).toFixed(1) + ' mm';
       drawAll();
     });
-    document.getElementById('season').addEventListener('input', e => {
-      const dt = new Date(Date.UTC(2024, 0, 1) + (parseInt(e.target.value, 10) - 1) * 86400000);
-      document.getElementById('seasonVal').textContent =
-        dt.toLocaleDateString('en-GB', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+    // The date and time fields and their sliders show the same thing. A field takes effect
+    // once it holds a day and time the forecast covers, and goes back if left on another.
+    const dateEl = document.getElementById('date'), timeEl = document.getElementById('time');
+    const NOTES = {
+      dateNote: ['May to September, the bathing season', 'The forecast only covers 1 May to 30 September'],
+      timeNote: ['UK time. Most samples are taken from 10am to 3pm', 'The forecast only covers 8am to 6pm'],
+    };
+    function note(id, bad) {
+      const el = document.getElementById(id);
+      if (el.textContent !== NOTES[id][+bad]) el.textContent = NOTES[id][+bad];
+    }
+    function fillDate() { dateEl.value = new Date(midnight()).toISOString().slice(0, 10); }
+    function fillTime() { timeEl.value = clock(minutes()); }
+    document.getElementById('day').addEventListener('input', () => { fillDate(); note('dateNote', false); drawAll(); });
+    document.getElementById('minutes').addEventListener('input', () => { fillTime(); note('timeNote', false); drawAll(); });
+    dateEl.addEventListener('input', () => {
+      const [y, m, d] = dateEl.value.split('-').map(Number);
+      if (!y || y < 1000) return; // still typing
+      const i = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 4, 1)) / 86400000), bad = i < 0 || i >= SEASON_DAYS;
+      note('dateNote', bad);
+      if (bad) return;
+      year = y;
+      document.getElementById('day').value = i;
       drawAll();
     });
+    timeEl.addEventListener('input', () => {
+      if (!timeEl.value) return;
+      const [h, m] = timeEl.value.split(':').map(Number), t = 60 * h + m, bad = t < 480 || t > 1080;
+      note('timeNote', bad);
+      if (bad) return;
+      document.getElementById('minutes').value = t;
+      drawAll();
+    });
+    dateEl.addEventListener('blur', fillDate);
+    timeEl.addEventListener('blur', fillTime);
+    fillDate(); fillTime(); note('dateNote', false); note('timeNote', false);
 
     drawAll();
   }
