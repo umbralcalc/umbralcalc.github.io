@@ -5,6 +5,7 @@ images:
 cites:
 - "[[when_is_data_good_enough_for_black_box_ai]]"
 - "[[what_can_a_simulation_do_that_a_prediction_cannot]]"
+- "[[what_is_inductive_bias]]"
 nocite: |
   @ha2018
 ---
@@ -14,7 +15,7 @@ nocite: |
 
 To bring in knowledge that the data alone cannot supply.
 
-In order to tackle data that is irrelevant, incomplete, scarce or wrong, it helps to bring as much useful information into the problem as possible. This information could come in the form of inductive biases in the model structure or prior knowledge provided by an expert.
+In order to tackle data that is irrelevant, incomplete, scarce or wrong, it helps to bring as much useful information into the problem as possible. This information could come in the form of [[what_is_inductive_bias|inductive biases]] in the model structure or prior knowledge provided by an expert.
 
 Black box AI at best encodes only generic statistical or architectural inductive biases, but usually lacks the rich, domain‑specific structure that an explicit 'world model' can provide.
 
