@@ -10,13 +10,16 @@ nocite: |
 # How well does an action-taking policy generalise?
 <div style="height:0.75em;"></div>
 
-Which action-taking policy logic finds the best actions?
+To 'optimise' the choice of action-taking policy (and give us a point of comparison), let's start by asking: which action-taking policy logic finds the best actions?
 
-How sensitive is this choice to changes in the data? How sensitive is this choice to changes in the outcome model?
+This question leads to two more follow-up questions:
 
-Answers to both of these questions tell us how the action-taking policy generalises within the problem domain to alternative scenarios and underlying system mechanisms.
+- How sensitive is this choice to changes in the data? 
+- How sensitive is this choice to changes in the outcome model?
 
-How sensitive is this choice to changes in the action parameters?
+It is the answers to both of these questions which tell us how an action-taking policy generalises within the problem domain to alternative scenarios and underlying system mechanisms.
+
+So how sensitive is this choice to changes in the action parameters?
 
 In much the same way as it does in [[is_a_sloppy_simulation_a_bad_one|learning simulations of the real world]], answering this question tells us how _sloppy_ the action-taking policy is, and as a result how generalisable it could be to other problem domains.
 
